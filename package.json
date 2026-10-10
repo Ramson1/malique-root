@@ -1,0 +1,29 @@
+{
+  "name": "malique-oil-gas",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "db:generate": "turbo db:generate",
+    "db:push": "turbo db:push",
+    "web:dev": "turbo dev --filter=web",
+    "web:build": "turbo build --filter=web",
+    "api:dev": "turbo dev --filter=api",
+    "api:build": "turbo build --filter=api",
+    "admin:dev": "turbo dev --filter=admin",
+    "admin:build": "turbo build --filter=admin",
+    "rider:dev": "turbo dev --filter=rider",
+    "rider:build": "turbo build --filter=rider"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.0",
+    "typescript": "^5.6.3"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20"
+  }
+}

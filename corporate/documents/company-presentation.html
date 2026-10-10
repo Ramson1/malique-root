@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Malique Oil and Gas Ltd — Company Presentation</title>
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; background: #e5e7eb; margin: 0; padding: 30px 0; }
+    .slide {
+      width: 280mm; aspect-ratio: 16 / 9; margin: 0 auto 28px; background: #0b2545; color: #fff;
+      border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,.2); padding: 18mm 20mm;
+      display: flex; flex-direction: column; position: relative; overflow: hidden; box-sizing: border-box;
+    }
+    .slide.light { background: #fff; color: #1f2937; }
+    .slide::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, #d97706, #f59e0b); }
+    .kicker { color: #f59e0b; font-size: 11pt; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 8px; }
+    h1 { font-size: 30pt; margin: 0 0 10px; line-height: 1.15; }
+    h2 { font-size: 20pt; margin: 0 0 14px; color: #f59e0b; }
+    .slide.light h1, .slide.light h2 { color: #0b2545; }
+    .slide.light .sub { color: #d97706; }
+    p, li { font-size: 12.5pt; line-height: 1.6; }
+    .sub { color: #cbd5e1; font-size: 14pt; }
+    .center { justify-content: center; align-items: center; text-align: center; }
+    .center img { width: 120px; height: 120px; border-radius: 50%; margin-bottom: 20px; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12mm; margin-top: 6mm; }
+    .box { border: 1px solid rgba(255,255,255,.18); border-left: 4px solid #d97706; border-radius: 8px; padding: 6mm 7mm; }
+    .slide.light .box { border-color: #e2e8f0; background: #f6f8fb; }
+    .box h3 { margin: 0 0 4px; font-size: 13.5pt; color: #f59e0b; }
+    .slide.light .box h3 { color: #d97706; }
+    .box p { font-size: 11pt; margin: 0; color: #e2e8f0; }
+    .slide.light .box p { color: #475569; }
+    .pagenum { position: absolute; bottom: 8mm; right: 12mm; font-size: 9pt; color: #94a3b8; }
+    ul { margin: 0; padding-left: 22px; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .slide { box-shadow: none; border-radius: 0; margin: 0; width: 100%; page-break-after: always; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="slide center">
+    <img src="assets/logo.png" alt="Malique Oil and Gas logo">
+    <h1>MALIQUE OIL AND GAS LTD</h1>
+    <div class="sub">Integrated Energy, Infrastructure &amp; Business Solutions</div>
+    <div class="pagenum">01</div>
+  </div>
+
+  <div class="slide">
+    <div class="kicker">Who We Are</div>
+    <h2>A Nigerian Company Built on Credibility</h2>
+    <p>Malique Oil and Gas Ltd delivers professional services across oil and gas operations, LPG sales
+    and plant services, property development, engineering, construction, transportation, haulage,
+    procurement, general contracts and workforce development.</p>
+    <p class="sub" style="font-size:12pt; margin-top:8mm;">Headquartered in Rivers State &bull; Branches at Igboh Etche (Etche LGA) and Elelenwo, Port Harcourt</p>
+    <div class="pagenum">02</div>
+  </div>
+
+  <div class="slide light">
+    <div class="kicker">Mission &amp; Vision</div>
+    <h2>What Drives Us</h2>
+    <div class="cols">
+      <div class="box"><h3>Mission</h3><p>To deliver dependable energy, infrastructure and business solutions that empower families, enterprises and communities.</p></div>
+      <div class="box"><h3>Vision</h3><p>To be the most credible integrated energy and infrastructure partner in Nigeria's downstream and commercial sectors.</p></div>
+      <div class="box" style="grid-column:1/-1;"><h3>Values</h3><p>Integrity &bull; Excellence &bull; Partnership &bull; People &bull; Safety First</p></div>
+    </div>
+    <div class="pagenum">03</div>
+  </div>
+
+  <div class="slide">
+    <div class="kicker">Our Divisions</div>
+    <h2>Seven Integrated Service Lines</h2>
+    <div class="cols">
+      <div class="box"><h3>Oil &amp; Gas Operations</h3><p>Support services, equipment and site logistics.</p></div>
+      <div class="box"><h3>LPG Sales &amp; Plant Services</h3><p>Refills, cylinder sales, bulk supply, plant services.</p></div>
+      <div class="box"><h3>Property Development</h3><p>Estate development and property management.</p></div>
+      <div class="box"><h3>Engineering &amp; Construction</h3><p>Civil, mechanical and industrial works.</p></div>
+      <div class="box"><h3>Transportation &amp; Haulage</h3><p>Energy distribution and commercial freight.</p></div>
+      <div class="box"><h3>Procurement &amp; General Contracts</h3><p>Sourcing, supply and contract management.</p></div>
+      <div class="box" style="grid-column:1/-1;"><h3>Workforce Development</h3><p>Training, placement and capacity building for the energy workforce.</p></div>
+    </div>
+    <div class="pagenum">04</div>
+  </div>
+
+  <div class="slide light">
+    <div class="kicker">HSE</div>
+    <h2>Safety Is Non-Negotiable</h2>
+    <ul>
+      <li>Zero-harm standard across every operation and site.</li>
+      <li>Trained personnel, certified cylinders and inspected equipment.</li>
+      <li>Documented emergency response plans and drilled procedures.</li>
+      <li>Full compliance with applicable Nigerian regulations.</li>
+      <li>Environmental responsibility in every community we serve.</li>
+    </ul>
+    <div class="pagenum">05</div>
+  </div>
+
+  <div class="slide">
+    <div class="kicker">Work With Us</div>
+    <h2>Let's Build Something Lasting</h2>
+    <ul style="list-style:none; padding:0; text-align:center;">
+      <li>Call: +234 903 162 8721 &bull; +234 915 597 7415</li>
+      <li>WhatsApp: wa.me/2349031628721</li>
+      <li>Email: info@maliqueoilgas.com</li>
+      <li>Visit: www.maliqueoilgas.com</li>
+    </ul>
+    <div class="pagenum">06</div>
+  </div>
+
+</body>
+</html>

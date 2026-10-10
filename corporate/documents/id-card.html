@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Malique Oil and Gas Ltd — Staff ID Card</title>
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; background: #e5e7eb; padding: 30px; margin: 0; }
+    h1 { text-align: center; color: #0b2545; font-size: 18px; margin-bottom: 4px; }
+    .hint { text-align: center; color: #6b7280; font-size: 12px; margin-bottom: 24px; }
+    .row { display: flex; gap: 28px; justify-content: center; flex-wrap: wrap; }
+    .idcard {
+      width: 54mm; height: 86mm; border-radius: 8px; overflow: hidden;
+      box-shadow: 0 3px 14px rgba(0,0,0,.18); position: relative; font-size: 8px;
+    }
+    .front { background: #fff; display: flex; flex-direction: column; }
+    .front .top { background: #0b2545; color: #fff; text-align: center; padding: 8px 6px 26px; position: relative; }
+    .front .top img { width: 38px; height: 38px; border-radius: 50%; margin-bottom: 4px; }
+    .front .top .co { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+    .front .top .tl { color: #f59e0b; font-size: 5.5px; letter-spacing: 1.2px; text-transform: uppercase; }
+    .front .photo { width: 34mm; height: 40mm; margin: -18px auto 6px; border: 3px solid #d97706; border-radius: 6px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 7px; }
+    .front .who { text-align: center; padding: 0 8px; }
+    .front .who .name { font-size: 11px; font-weight: 800; color: #0b2545; }
+    .front .who .role { color: #d97706; font-weight: 700; font-size: 7.5px; text-transform: uppercase; letter-spacing: 0.8px; }
+    .front .fields { margin-top: auto; padding: 8px 10px; background: #f6f8fb; font-size: 7px; line-height: 1.7; color: #374151; }
+    .front .fields b { color: #0b2545; }
+    .front .accent { height: 5px; background: linear-gradient(90deg, #d97706, #f59e0b); }
+    .back { background: #0b2545; color: #e5e7eb; padding: 12px 12px 0; display: flex; flex-direction: column; }
+    .back h2 { color: #f59e0b; font-size: 9px; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 8px; }
+    .back ul { padding-left: 14px; font-size: 7.5px; line-height: 1.7; margin: 0 0 10px; }
+    .back .barcode { margin-top: auto; text-align: center; padding-bottom: 12px; }
+    .back .bars { font-family: 'Libre Barcode 39', monospace; letter-spacing: 2px; font-size: 26px; color: #fff; background: repeating-linear-gradient(90deg, #fff 0 2px, #0b2545 2px 5px); height: 32px; border-radius: 3px; }
+    .back .bc-text { font-size: 8px; letter-spacing: 2px; margin-top: 4px; color: #f59e0b; font-weight: bold; }
+    @media print { body { background: #fff; padding: 0; } .idcard { box-shadow: none; } }
+  </style>
+</head>
+<body>
+  <h1>Malique Oil and Gas Ltd — Staff ID Card (54 &times; 86 mm)</h1>
+  <p class="hint">Front and back &bull; Replace photo and personal fields for each staff member.</p>
+
+  <div class="row">
+    <!-- FRONT -->
+    <div class="idcard front">
+      <div class="top">
+        <img src="assets/logo.png" alt="Malique Oil and Gas logo">
+        <div class="co">Malique Oil and Gas Ltd</div>
+        <div class="tl">Staff Identity Card</div>
+      </div>
+      <div class="photo">STAFF PHOTO</div>
+      <div class="who">
+        <div class="name">Full Name</div>
+        <div class="role">Position / Department</div>
+      </div>
+      <div class="fields">
+        <b>ID No:</b> MQ/STAFF/0001<br>
+        <b>Blood Group:</b> ___ &nbsp; <b>Phone:</b> +234 _______<br>
+        <b>Branch:</b> Igboh Etche / Elelenwo<br>
+        <b>Valid Until:</b> ___/___/______
+      </div>
+      <div class="accent"></div>
+    </div>
+
+    <!-- BACK -->
+    <div class="idcard back">
+      <h2>Ownership &amp; Conduct</h2>
+      <ul>
+        <li>This card is the property of Malique Oil and Gas Ltd and must be presented on request.</li>
+        <li>Loss of card must be reported immediately to your supervisor.</li>
+        <li>The holder must comply with all company HSE rules and site access conditions.</li>
+        <li>On termination, the card must be returned to the Human Resources department.</li>
+        <li>If found, please return to: Plot 3, Okoche New Layout, Edegelem, Igboh Etche, Etche LGA, Rivers State, or call +234 903 162 8721.</li>
+      </ul>
+      <div class="barcode">
+        <div class="bars"></div>
+        <div class="bc-text">MQ/STAFF/0001</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

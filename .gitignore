@@ -1,0 +1,31 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# next.js
+.next/
+out/
+
+# production
+build/
+dist/
+
+# env files
+.env
+.env.local
+.env.*.local
+
+# turbo
+.turbo
+
+# prisma
+packages/database/prisma/*.db
+
+# misc
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

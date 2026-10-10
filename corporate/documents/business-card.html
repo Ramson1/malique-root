@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Malique Oil and Gas Ltd — Business Card</title>
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; background: #e5e7eb; padding: 30px; margin: 0; }
+    h1 { text-align: center; color: #0b2545; font-size: 18px; margin-bottom: 4px; }
+    .hint { text-align: center; color: #6b7280; font-size: 12px; margin-bottom: 24px; }
+    .row { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+    .card {
+      width: 85mm; height: 55mm; border-radius: 6px; overflow: hidden;
+      box-shadow: 0 3px 14px rgba(0,0,0,.18); position: relative; font-size: 9px;
+    }
+    .front { background: #0b2545; color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+    .front img { width: 60px; height: 60px; border-radius: 50%; margin-bottom: 10px; }
+    .front .co { font-size: 14px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; }
+    .front .tl { color: #f59e0b; font-size: 6.5px; letter-spacing: 1.8px; text-transform: uppercase; margin-top: 4px; }
+    .front .accent { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: linear-gradient(90deg, #d97706, #f59e0b); }
+    .back { background: #fff; padding: 7mm 8mm; color: #1f2937; }
+    .back .name { font-size: 12px; font-weight: 800; color: #0b2545; }
+    .back .role { color: #d97706; font-weight: 700; font-size: 8px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 5px; }
+    .back .line { border-bottom: 2px solid #d97706; width: 26px; margin-bottom: 6px; }
+    .back p { margin: 2px 0; line-height: 1.45; font-size: 8px; }
+    .back .wa { color: #25D366; font-weight: 700; }
+    .back .side { position: absolute; top: 0; bottom: 0; left: 0; width: 6px; background: #0b2545; }
+    @media print { body { background: #fff; padding: 0; } .card { box-shadow: none; } }
+  </style>
+</head>
+<body>
+  <h1>Malique Oil and Gas Ltd — Business Card (85 &times; 55 mm)</h1>
+  <p class="hint">Front and back. Replace personal details before printing at your printer's bleed settings.</p>
+
+  <div class="row">
+    <!-- FRONT -->
+    <div class="card front">
+      <img src="assets/logo.png" alt="Malique Oil and Gas logo">
+      <div class="co">Malique Oil<br>and Gas Ltd</div>
+      <div class="tl">Integrated Energy, Infrastructure &amp; Business Solutions</div>
+      <div class="accent"></div>
+    </div>
+
+    <!-- BACK -->
+    <div class="card back">
+      <div class="side"></div>
+      <div class="name">Full Name</div>
+      <div class="role">Position / Department</div>
+      <div class="line"></div>
+      <p><strong>MALIQUE OIL AND GAS LTD</strong></p>
+      <p>Plot 3, Okoche New Layout, Edegelem, Igboh Etche,<br>Etche LGA, Rivers State, Nigeria</p>
+      <p>Tel: +234 903 162 8721 | +234 915 597 7415</p>
+      <p class="wa">WhatsApp: wa.me/2349031628721</p>
+      <p>info@maliqueoilgas.com | www.maliqueoilgas.com</p>
+    </div>
+  </div>
+</body>
+</html>

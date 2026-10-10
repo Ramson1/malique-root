@@ -1,0 +1,53 @@
+{
+  "title": "Malique Oil & Gas — Cinematic Brand Teaser",
+  "format": {
+    "aspect_ratio": "9:16",
+    "resolution": "1080x1920",
+    "fps": 30,
+    "duration_seconds": 14.2,
+    "use": "Social / marketing (TikTok, Reels, Shorts, Stories)"
+  },
+  "brand": {
+    "name": "MALIQUE OIL & GAS",
+    "positioning": "LPG, cooking gas and petroleum distribution & delivery across Nigeria",
+    "palette": {
+      "navy": "#0A1628",
+      "slate": "#1E293B",
+      "gold": "#D4A853",
+      "industrial_orange": "#F97316",
+      "off_white": "#F8FAFC"
+    }
+  },
+  "style": "Photorealistic, cinematic, premium corporate film. Anamorphic, teal-and-orange grade, natural light, shallow atmospheric depth.",
+  "scenes": [
+    {
+      "shot": 1,
+      "frame": "frames/01.png",
+      "description": "Offshore oil & gas platform in the open ocean at golden sunrise; warm light raking across steel lattice, calm sea, navy-to-gold sky.",
+      "camera": "slow push-in (Ken Burns zoom)",
+      "on_screen_text": "POWERING PROGRESS"
+    },
+    {
+      "shot": 2,
+      "frame": "frames/02.png",
+      "description": "Natural gas flare stack and LNG facility at blue hour; bright orange flame against deep navy twilight, glowing pipework, drifting steam.",
+      "camera": "slow pull-out"
+    },
+    {
+      "shot": 3,
+      "frame": "frames/03.png",
+      "description": "Engineer in white hard hat and hi-vis vest on a platform, seen three-quarter from behind, looking over a refinery at dusk; sunset rim light.",
+      "camera": "lateral pan right"
+    },
+    {
+      "shot": 4,
+      "frame": "frames/04.png",
+      "description": "Oil tanker and coastal refinery terminal at dusk; gold sunset clouds, water reflections, clean negative space for title.",
+      "camera": "slow push-in",
+      "on_screen_text": "MALIQUE OIL & GAS  /  LPG  •  Petroleum  •  Logistics  /  Reliable Energy, Delivered Nationwide"
+    }
+  ],
+  "transitions": "0.6s crossfade (xfade) between each shot; fade from black at start, fade to black at end.",
+  "audio": "None (silent export for overlay of brand/music by user; silent is safe for autoplay social feeds).",
+  "notes": "Text added via FFmpeg drawtext so it is crisp and re-editable; images generated with ImageGen at 1024x1792 and upscaled for motion."
+}
