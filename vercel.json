@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": "pnpm --filter @malique/database db:generate && pnpm --filter @malique/api build",
+  "outputDirectory": "public",
   "functions": {
     "api/index.ts": {
       "maxDuration": 60
