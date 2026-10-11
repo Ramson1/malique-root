@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { litresToKg, classifyVariance } from '@malique/shared-utils';
+import { litresToKg, classifyVariance } from './lpg.util';
 import {
   CreateGasPurchaseDto,
   CreateTankReadingDto,
