@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "pnpm --filter @malique/database db:generate && pnpm --filter @malique/api build",
+  "buildCommand": "pnpm --filter @malique/database db:generate && pnpm --filter @malique/api build && mkdir -p public && echo 'malique-api ok' > public/health.txt",
   "outputDirectory": "public",
   "functions": {
     "api/index.ts": {
