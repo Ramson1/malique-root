@@ -14,12 +14,14 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api/client";
-import { formatNaira, formatDate, timeAgo } from "@malique/shared-utils";
 import {
+  formatNaira,
+  formatDate,
+  timeAgo,
   ORDER_STATUS_LABELS,
   ORDER_STATUS_COLORS,
   type OrderStatus,
-} from "@malique/shared-types";
+} from "@/lib/format";
 
 interface UserProfile {
   fullName: string;
