@@ -4,6 +4,9 @@
 
 generator client {
   provider = "prisma-client-js"
+  // "native" covers local dev (Windows/macOS); the Linux targets let the same
+  // generated client run on serverless hosts such as the Vercel Node runtime.
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x"]
 }
 
 datasource db {

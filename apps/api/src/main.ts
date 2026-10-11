@@ -1,39 +1,10 @@
-import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
-import cookieParser from 'cookie-parser';
-import { AppModule } from './app.module';
-import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { createApp } from './app';
 
-// API bootstrap entry point
+// API bootstrap entry point for local / long-running server use.
+// The Vercel serverless deployment reuses createApp() from ./app instead of
+// calling listen() (see api/index.ts at the repository root).
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-
-  // CORS
-  app.enableCors({
-    origin: [
-      'http://localhost:3000',
-      'http://localhost:3001',
-      'http://localhost:3002',
-      'http://localhost:3003',
-    ],
-    credentials: true,
-  });
-
-  // Cookie parser
-  app.use(cookieParser());
-
-  // Global validation pipe
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-      transformOptions: { enableImplicitConversion: true },
-    }),
-  );
-
-  // Global exception filter
-  app.useGlobalFilters(new HttpExceptionFilter());
+  const app = await createApp();
 
   const port = process.env.PORT || 4000;
   await app.listen(port);
