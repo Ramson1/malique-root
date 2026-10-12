@@ -10,7 +10,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import { Response, Request } from 'express';
+import { Response, Request, CookieOptions } from 'express';
 import { AuthService } from './auth.service';
 import { StaffLoginDto, CustomerLoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -19,6 +19,32 @@ import { UpdateStaffProfileDto } from './dto/update-staff-profile.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { JwtStaffGuard } from '../common/guards/jwt-staff.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
+
+// Session cookie options. The deployed frontends (*.vercel.app) and the API
+// (malique-backend.vercel.app) are treated as CROSS-SITE because `vercel.app`
+// is on the Public Suffix List. A SameSite=Lax cookie is therefore not sent on
+// the follow-up authenticated fetch/XHR (e.g. /auth/staff/profile), yielding a
+// 401 right after a successful login. In production the cookie must be
+// SameSite=None + Secure; local http dev keeps Lax.
+const IS_CROSS_SITE =
+  process.env.NODE_ENV === 'production' ||
+  process.env.VERCEL_ENV === 'production';
+
+function authCookie(maxAge: number): CookieOptions {
+  return {
+    httpOnly: true,
+    secure: IS_CROSS_SITE,
+    sameSite: IS_CROSS_SITE ? 'none' : 'lax',
+    maxAge,
+    path: '/',
+  };
+}
+
+const clearCookieOpts: CookieOptions = {
+  path: '/',
+  secure: IS_CROSS_SITE,
+  sameSite: IS_CROSS_SITE ? 'none' : 'lax',
+};
 
 @Controller('auth')
 export class AuthController {
@@ -36,13 +62,7 @@ export class AuthController {
       userAgent: req.headers['user-agent'],
     });
 
-    res.cookie('access_token', result.access_token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-      path: '/',
-    });
+    res.cookie('access_token', result.access_token, authCookie(7 * 24 * 60 * 60 * 1000)); // 7 days
 
     return result;
   }
@@ -55,13 +75,7 @@ export class AuthController {
   ) {
     const result = await this.authService.customerLogin(dto);
 
-    res.cookie('access_token', result.access_token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
-      path: '/',
-    });
+    res.cookie('access_token', result.access_token, authCookie(30 * 24 * 60 * 60 * 1000)); // 30 days
 
     return result;
   }
@@ -74,13 +88,7 @@ export class AuthController {
   ) {
     const result = await this.authService.customerRegister(dto);
 
-    res.cookie('access_token', result.access_token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
-      path: '/',
-    });
+    res.cookie('access_token', result.access_token, authCookie(30 * 24 * 60 * 60 * 1000)); // 30 days
 
     return result;
   }
@@ -111,7 +119,7 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    res.clearCookie('access_token', { path: '/' });
+    res.clearCookie('access_token', clearCookieOpts);
     return this.authService.staffLogout(user, {
       ip: req.ip,
       userAgent: req.headers['user-agent'],
