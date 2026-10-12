@@ -5,28 +5,23 @@ import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 
-// Origins allowed to call the API with credentials. Local-dev defaults are
-// always included; production frontends are supplied through the
-// CORS_ORIGINS env var (comma-separated) so deployments work without a code
-// change (e.g. https://malique.vercel.app,https://api-admin.vercel.app).
-function resolveCorsOrigins(): string[] {
-  const defaults = [
-    'http://localhost:3000',
-    'http://localhost:3001',
-    'http://localhost:3002',
-    'http://localhost:3003',
-    // Deployed Vercel frontends (kept as defaults so production works even if
-    // the CORS_ORIGINS env var is not configured on a given deployment).
-    'https://malique.vercel.app', // admin
-    'https://malique-secretary.vercel.app', // staff/secretary POS portal
-    'https://malique-rider.vercel.app', // rider app
-    'https://malique-website.vercel.app', // customer web store
-  ];
+// Origins allowed to call the API with credentials. We dynamically allow ANY
+// *.vercel.app host so that both production aliases (https://malique.vercel.app,
+// https://malique-secretary.vercel.app, ...) AND auto-generated preview
+// deployments (https://<project>-abc123.vercel.app) work without a code change
+// per deploy. Local dev origins are always allowed, plus anything listed in the
+// CORS_ORIGINS env var (comma-separated). The real request origin is echoed
+// back (mandatory when credentials: true), so we must NOT return a wildcard.
+function isAllowedOrigin(origin?: string): boolean {
+  // No Origin header => same-origin / non-browser (curl, health checks).
+  if (!origin) return true;
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
+  if (/^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)) return true;
   const extra = (process.env.CORS_ORIGINS ?? '')
     .split(',')
-    .map((origin) => origin.trim())
+    .map((o) => o.trim())
     .filter(Boolean);
-  return [...defaults, ...extra];
+  return extra.includes(origin);
 }
 
 // API bootstrap entry point. This single file both creates the Nest app
@@ -39,9 +34,11 @@ function resolveCorsOrigins(): string[] {
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // CORS
+  // CORS: echo the caller origin when it is allowed (credentials-compatible).
   app.enableCors({
-    origin: resolveCorsOrigins(),
+    origin: (origin: string | undefined, cb: (err: Error | null, allow?: boolean) => void) => {
+      cb(null, isAllowedOrigin(origin));
+    },
     credentials: true,
   });
 
