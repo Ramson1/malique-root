@@ -42,7 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     try {
-      const profile = await api.get<RiderUser>("/staff/profile");
+      const profile = await api.get<RiderUser>("/auth/rider/profile");
       setUser(profile);
     } catch {
       setUser(null);
@@ -52,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     async function checkAuth() {
       try {
-        const profile = await api.get<RiderUser>("/staff/profile");
+        const profile = await api.get<RiderUser>("/auth/rider/profile");
         setUser(profile);
       } catch {
         setUser(null);

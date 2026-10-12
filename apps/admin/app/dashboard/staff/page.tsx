@@ -36,7 +36,7 @@ interface StaffMember {
   lastName: string;
   email: string;
   phone: string;
-  role: "admin" | "manager" | "staff";
+  role: "admin" | "manager" | "staff" | "rider";
   branchName: string;
   isActive: boolean;
   jobTitle?: string;
@@ -46,10 +46,20 @@ interface StaffMember {
   createdAt: string;
 }
 
-const ROLE_TONE: Record<string, "red" | "blue" | "slate"> = {
+const ROLE_TONE: Record<string, "red" | "blue" | "slate" | "green"> = {
   admin: "red",
   manager: "blue",
   staff: "slate",
+  rider: "green",
+};
+
+// Human-friendly labels. `staff` is the Secretary / POS role; `rider` is the
+// delivery partner. `super_admin` is intentionally never offered for creation.
+const ROLE_LABEL: Record<string, string> = {
+  admin: "Admin",
+  manager: "Manager",
+  staff: "Secretary",
+  rider: "Rider",
 };
 
 type FormState = {
@@ -122,7 +132,8 @@ export default function StaffPage() {
         options: [
           { value: "admin", label: "Admin" },
           { value: "manager", label: "Manager" },
-          { value: "staff", label: "Staff" },
+          { value: "staff", label: "Secretary" },
+          { value: "rider", label: "Rider" },
         ],
       },
     ],
@@ -283,9 +294,9 @@ export default function StaffPage() {
       sortValue: (r) => r.role,
       render: (m) => (
         <Badge tone={ROLE_TONE[m.role] ?? "slate"}>
-          <span className="flex items-center gap-1 capitalize">
+          <span className="flex items-center gap-1">
             <Shield className="h-3 w-3" />
-            {m.role}
+            {ROLE_LABEL[m.role] ?? m.role}
           </span>
         </Badge>
       ),
@@ -329,7 +340,7 @@ export default function StaffPage() {
           }
         />
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
           <StatTile
             icon={<Shield className="w-5 h-5" />}
             label="Admins"
@@ -344,9 +355,15 @@ export default function StaffPage() {
           />
           <StatTile
             icon={<UserCog className="w-5 h-5" />}
-            label="Staff"
+            label="Secretaries"
             value={staff.filter((s) => s.role === "staff").length}
             accent="navy"
+          />
+          <StatTile
+            icon={<UserCog className="w-5 h-5" />}
+            label="Riders"
+            value={staff.filter((s) => s.role === "rider").length}
+            accent="green"
           />
         </div>
 
@@ -460,9 +477,10 @@ export default function StaffPage() {
                 setForm({ ...form, role: e.target.value as StaffMember["role"] })
               }
             >
-              <option value="staff">Staff</option>
+              <option value="staff">Secretary (POS)</option>
               <option value="manager">Manager</option>
               <option value="admin">Admin</option>
+              <option value="rider">Rider</option>
             </Select>
           </div>
           <Input

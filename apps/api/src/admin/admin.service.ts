@@ -65,18 +65,22 @@ const DELIVERY_STATUS_TO_DB: Record<string, string> = {
   delivered: 'delivered',
 };
 
-// Staff role: DB enum <-> admin UI token
+// Staff role: DB enum <-> admin UI token.
+// super_admin is intentionally absent from ROLE_TO_DB so it can never be
+// created or assigned through the admin portal (dev-only, seeded directly).
+// `staff` is the Secretary / POS role; `rider` is the delivery-partner role.
 const ROLE_TO_UI: Record<string, string> = {
   super_admin: 'admin',
   admin: 'admin',
   branch_manager: 'manager',
   staff: 'staff',
-  rider: 'staff',
+  rider: 'rider',
 };
 const ROLE_TO_DB: Record<string, string> = {
   admin: 'admin',
   manager: 'branch_manager',
   staff: 'staff',
+  rider: 'rider',
 };
 
 function inventoryStatus(qty: number, min: number): string {
@@ -579,7 +583,7 @@ export class AdminService {
   // ─── Staff ─────────────────────────────────────────────
   async listStaff() {
     const rows = await this.prisma.user.findMany({
-      where: { role: { in: ['admin', 'branch_manager', 'staff'] } },
+      where: { role: { in: ['admin', 'branch_manager', 'staff', 'rider'] } },
       orderBy: { createdAt: 'desc' },
       include: { branch: { select: { name: true } } },
     });
