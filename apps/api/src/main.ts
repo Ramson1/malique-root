@@ -15,6 +15,12 @@ function resolveCorsOrigins(): string[] {
     'http://localhost:3001',
     'http://localhost:3002',
     'http://localhost:3003',
+    // Deployed Vercel frontends (kept as defaults so production works even if
+    // the CORS_ORIGINS env var is not configured on a given deployment).
+    'https://malique.vercel.app', // admin
+    'https://malique-secretary.vercel.app', // staff/secretary POS portal
+    'https://malique-rider.vercel.app', // rider app
+    'https://malique-website.vercel.app', // customer web store
   ];
   const extra = (process.env.CORS_ORIGINS ?? '')
     .split(',')
