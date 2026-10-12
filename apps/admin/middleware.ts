@@ -14,10 +14,14 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Check for auth cookie
-  const token = request.cookies.get("access_token");
+  // Auth gate: the httpOnly access_token is set on the backend host and is not
+  // readable here, so also honour the client-set `auth_state` marker (a routing
+  // hint only). The backend still enforces the real cookie on every API call.
+  const authed =
+    request.cookies.has("access_token") ||
+    request.cookies.get("auth_state")?.value === "1";
 
-  if (!token) {
+  if (!authed) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("redirect", pathname);
     return NextResponse.redirect(loginUrl);

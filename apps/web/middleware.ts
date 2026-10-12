@@ -4,7 +4,9 @@ const PROTECTED_PREFIXES = ["/dashboard", "/orders", "/profile"];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const hasToken = request.cookies.has("access_token");
+  const hasToken =
+    request.cookies.has("access_token") ||
+    request.cookies.get("auth_state")?.value === "1";
 
   // Redirect unauthenticated users away from protected routes
   const isProtected = PROTECTED_PREFIXES.some((prefix) => pathname.startsWith(prefix));

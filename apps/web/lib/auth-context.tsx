@@ -10,6 +10,19 @@ import {
 } from "react";
 import { auth, type AuthUser } from "./api/auth";
 
+// Non-httpOnly routing hint readable by Next middleware on THIS frontend host.
+// The real session cookie (access_token) is set by the API on the backend host
+// and is httpOnly + cross-site, so middleware here can't read it. We mirror auth
+// state purely for redirects; the backend still enforces auth on every request.
+function setAuthMarker() {
+  if (typeof document === "undefined") return;
+  document.cookie = "auth_state=1; path=/; max-age=2415600; samesite=lax";
+}
+function clearAuthMarker() {
+  if (typeof document === "undefined") return;
+  document.cookie = "auth_state=; path=/; max-age=0; samesite=lax";
+}
+
 interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
@@ -28,8 +41,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const profile = await auth.getProfile();
       setUser(profile);
+      setAuthMarker();
     } catch {
       setUser(null);
+      clearAuthMarker();
     }
   }, []);
 
@@ -38,8 +53,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const profile = await auth.getProfile();
         setUser(profile);
+        setAuthMarker();
       } catch {
         setUser(null);
+        clearAuthMarker();
       } finally {
         setLoading(false);
       }
@@ -53,6 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await auth.login(email, password);
       const profile = await auth.getProfile();
       setUser(profile);
+      setAuthMarker();
     },
     [],
   );
@@ -62,6 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await auth.logout();
     } finally {
       setUser(null);
+      clearAuthMarker();
     }
   }, []);
 

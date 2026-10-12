@@ -10,6 +10,20 @@ import {
 } from "react";
 import { api } from "./api/client";
 
+// Non-httpOnly routing hint readable by Next middleware on THIS frontend host.
+// The real session cookie (access_token) is set by the API on the backend host
+// (malique-backend.vercel.app); it is httpOnly and, per the Public Suffix List,
+// cross-site to this app, so middleware here can never read it. We mirror auth
+// state purely for redirects. The backend still enforces auth on every request.
+function setAuthMarker() {
+  if (typeof document === "undefined") return;
+  document.cookie = "auth_state=1; path=/; max-age=2415600; samesite=lax";
+}
+function clearAuthMarker() {
+  if (typeof document === "undefined") return;
+  document.cookie = "auth_state=; path=/; max-age=0; samesite=lax";
+}
+
 export interface StaffUser {
   id: string;
   email: string;
@@ -58,8 +72,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const profile = await api.get<StaffUser>("/auth/staff/profile");
       setUser(normaliseProfile(profile));
+      setAuthMarker();
     } catch {
       setUser(null);
+      clearAuthMarker();
     }
   }, []);
 
@@ -68,8 +84,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const profile = await api.get<StaffUser>("/auth/staff/profile");
         setUser(normaliseProfile(profile));
+        setAuthMarker();
       } catch {
         setUser(null);
+        clearAuthMarker();
       } finally {
         setLoading(false);
       }
@@ -83,6 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await api.post("/auth/staff/login", { email, password });
       const profile = await api.get<StaffUser>("/auth/staff/profile");
       setUser(normaliseProfile(profile));
+      setAuthMarker();
     },
     [],
   );
@@ -92,6 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await api.post("/auth/staff/logout", {});
     } finally {
       setUser(null);
+      clearAuthMarker();
     }
   }, []);
 
