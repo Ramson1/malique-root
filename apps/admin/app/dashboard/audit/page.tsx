@@ -22,6 +22,7 @@ import {
   PageHeader,
   type Column,
   type FilterField,
+  ExportMenu,
 } from "@/components/ui";
 import { api } from "@/lib/api/client";
 
@@ -277,8 +278,17 @@ export default function AuditLogPage() {
         <FilterBar
           fields={filterFields}
           values={filters}
-          onChange={(key, value) => setFilters((prev) => ({ ...prev, [key]: value }))}
+          onChange={(key, value) => {
+            setFilters((prev) => ({ ...prev, [key]: value }));
+            setPage(1);
+          }}
           onReset={() => setFilters({ search: "", actionType: "" })}
+          right={
+            <ExportMenu
+              kind="audit"
+              filters={{ search: filters.search, status: filters.actionType }}
+            />
+          }
         />
 
         <DataGrid

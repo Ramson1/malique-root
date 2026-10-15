@@ -18,6 +18,7 @@ import {
   PageHeader,
   type Column,
   type FilterField,
+  ExportMenu,
 } from "@/components/ui";
 import { api } from "@/lib/api/client";
 
@@ -154,6 +155,7 @@ export default function CustomersPage() {
           values={{ search }}
           onChange={(_, value) => setSearch(value)}
           onReset={() => setSearch("")}
+          right={<ExportMenu kind="customers" filters={{ search }} />}
         />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

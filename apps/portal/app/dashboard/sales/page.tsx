@@ -16,10 +16,12 @@ import {
   FilterBar,
   PageHeader,
   useToast,
+  ExportMenu,
   type Column,
   type FilterField,
 } from "@/components/ui";
 import { api } from "@/lib/api/client";
+import { downloadReport } from "@/lib/export";
 import { formatMoney, formatDateTime } from "@/lib/format";
 
 interface SaleItem {
@@ -75,6 +77,8 @@ export default function SalesPage() {
   const [voidTarget, setVoidTarget] = useState<Sale | null>(null);
   const [voidReason, setVoidReason] = useState("");
   const [working, setWorking] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const selectedIds = useMemo(() => [...selected], [selected]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -85,6 +89,7 @@ export default function SalesPage() {
       if (filters.rangeEnd) params.set("to", filters.rangeEnd);
       const data = await api.get<{ data: Sale[] }>(`/pos/sales?${params.toString()}`);
       setSales(data.data ?? []);
+      setSelected(new Set());
     } catch {
       toast.error("Could not load transactions. Please retry.");
     } finally {
@@ -191,7 +196,42 @@ export default function SalesPage() {
           title="Transactions"
           description="Review, reprint, or void recorded sales. Use the scope filter to see the whole branch."
           icon={<ReceiptText className="w-5 h-5" />}
+          actions={
+            <ExportMenu
+              kind="pos-sales"
+              filters={{
+                search: filters.search,
+                from: filters.rangeStart,
+                to: filters.rangeEnd,
+                mine: filters.mine,
+              }}
+              onPick={
+                selectedIds.length > 0
+                  ? (format) =>
+                      downloadReport("pos-sales", format, {
+                        search: filters.search,
+                        from: filters.rangeStart,
+                        to: filters.rangeEnd,
+                        mine: filters.mine,
+                        ids: selectedIds.join(","),
+                      })
+                  : undefined
+              }
+            />
+          }
         />
+
+        {selectedIds.length > 0 && (
+          <div className="flex items-center justify-between rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800">
+            <span>
+              <strong>{selectedIds.length}</strong> sale{selectedIds.length > 1 ? "s" : ""} selected —
+              Export will cover only the selected rows.
+            </span>
+            <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
+              Clear selection
+            </Button>
+          </div>
+        )}
 
         <FilterBar
           fields={filterFields}
@@ -206,6 +246,9 @@ export default function SalesPage() {
           loading={loading}
           getRowId={(r) => r.id}
           pageSize={20}
+          selectable
+          selectedIds={selected}
+          onSelectionChange={(ids) => setSelected(new Set(ids))}
           emptyTitle="No transactions yet"
           emptyHint="Sales recorded at the counter will appear here."
           onRowClick={(r) => setViewing(r)}

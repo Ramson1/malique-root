@@ -13,6 +13,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { Sidebar } from "./sidebar";
+import { PrintButton } from "./ui/print-button";
 import { useAuth } from "@/lib/auth-context";
 import { useCollapsed } from "@/lib/use-collapsed";
 import { api } from "@/lib/api/client";
@@ -102,6 +103,9 @@ export function DashboardLayout({ children, title, subtitle }: DashboardLayoutPr
           </div>
 
           <div className="flex items-center gap-2">
+            {/* Print current page (visible on screen, hidden when printing) */}
+            <PrintButton className="hidden sm:inline-flex no-print" />
+
             {/* Notifications */}
             <Link
               href="/dashboard/messages"
@@ -191,6 +195,18 @@ export function DashboardLayout({ children, title, subtitle }: DashboardLayoutPr
             </div>
           </div>
         </header>
+
+        {/* Print letterhead — only visible on printed sheets */}
+        <div className="print-letterhead hidden print:block">
+          <div className="flex items-baseline justify-between">
+            <span className="text-sm font-bold tracking-wide text-navy-900">
+              MALIQUE OIL &amp; GAS LTD — ADMIN PORTAL
+            </span>
+            <span className="text-xs text-slate-600">
+              {title || "Dashboard"} · {new Date().toLocaleString()}
+            </span>
+          </div>
+        </div>
 
         {/* Main content */}
         <main className="flex-1 overflow-y-auto p-4 md:p-6">{children}</main>

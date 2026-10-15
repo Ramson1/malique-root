@@ -29,3 +29,4 @@ export {
   type FilterFieldOption,
 } from "./filter-bar";
 export { PageHeader, type PageHeaderProps } from "./page-header";
+export { PrintButton, type PrintButtonProps } from "./print-button";

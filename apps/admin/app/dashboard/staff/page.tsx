@@ -27,8 +27,10 @@ import {
   useToast,
   type Column,
   type FilterField,
+  ExportMenu,
 } from "@/components/ui";
 import { api, API_URL } from "@/lib/api/client";
+import { useCan } from "@/lib/auth-context";
 
 interface StaffMember {
   id: string;
@@ -97,6 +99,8 @@ export default function StaffPage() {
   });
   const [showModal, setShowModal] = useState(false);
   const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
+  // Mirrors @Roles('super_admin','admin','branch_manager') on the staff BFF writes.
+  const canManage = useCan("super_admin", "admin", "branch_manager");
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<FormState>(emptyForm);
 
@@ -333,9 +337,11 @@ export default function StaffPage() {
               >
                 Export ID Cards
               </Button>
-              <Button onClick={openAddModal} leftIcon={<Plus className="w-4 h-4" />}>
-                Add Staff
-              </Button>
+              {canManage && (
+                <Button onClick={openAddModal} leftIcon={<Plus className="w-4 h-4" />}>
+                  Add Staff
+                </Button>
+              )}
             </div>
           }
         />
@@ -372,6 +378,7 @@ export default function StaffPage() {
           values={filters}
           onChange={(key, value) => setFilters((prev) => ({ ...prev, [key]: value }))}
           onReset={() => setFilters({ search: "", role: "" })}
+          right={<ExportMenu kind="staff" filters={{ search: filters.search, role: filters.role }} />}
         />
 
         <DataGrid
@@ -383,14 +390,16 @@ export default function StaffPage() {
           emptyHint="Adjust your search or add a new staff member."
           rowActions={(m) => (
             <div className="inline-flex items-center gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => openEditModal(m)}
-                aria-label="Edit"
-              >
-                <PencilLine className="h-4 w-4" />
-              </Button>
+              {canManage && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => openEditModal(m)}
+                  aria-label="Edit"
+                >
+                  <PencilLine className="h-4 w-4" />
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 size="icon"

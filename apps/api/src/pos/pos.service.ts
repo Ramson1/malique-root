@@ -113,7 +113,7 @@ export class PosService {
     for (let attempt = 0; attempt < 2; attempt += 1) {
       const orderNumber = await generateOrderNumber(this.prisma);
       try {
-        return await this.prisma.$transaction(async (tx) => {
+        const createdId = await this.prisma.$transaction(async (tx) => {
           // Resolve or create the buyer. Registered phone wins; otherwise attach
           // to the branch walk-in account and capture the walk-in name in notes.
           let customer = dto.customerPhone
@@ -260,8 +260,12 @@ export class PosService {
             });
           }
 
-          return this.findOne(user, order.id);
+          // Read the row back with the regular client AFTER the transaction
+          // commits — findOne() uses this.prisma and cannot see uncommitted
+          // rows if called inside the transaction callback.
+          return order.id;
         });
+        return this.findOne(user, createdId);
       } catch (err) {
         // Retry once if two concurrent sales grabbed the same order number.
         if (attempt === 0 && isUniqueViolation(err)) continue;

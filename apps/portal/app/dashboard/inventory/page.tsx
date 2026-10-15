@@ -10,6 +10,7 @@ import {
   PageHeader,
   StatTile,
   useToast,
+  ExportMenu,
   type Column,
   type FilterField,
 } from "@/components/ui";
@@ -153,6 +154,15 @@ export default function InventoryPage() {
           title="Branch Stock"
           description="Gas cylinders and accessories currently on hand at your branch."
           icon={<Warehouse className="w-5 h-5" />}
+          actions={
+            <ExportMenu
+              kind="inventory"
+              filters={{
+                search: filters.search,
+                status: filters.group === "low" ? "low" : undefined,
+              }}
+            />
+          }
         />
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

@@ -10,6 +10,7 @@ import {
   Phone,
   UserRoundCog,
   CheckCircle2,
+  FileDown,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import {
@@ -22,8 +23,10 @@ import {
   StatTile,
   useToast,
   type FilterField,
+  ExportMenu,
 } from "@/components/ui";
 import { api } from "@/lib/api/client";
+import { downloadManifest } from "@/lib/export";
 
 interface Delivery {
   id: string;
@@ -70,6 +73,19 @@ export default function DeliveriesPage() {
     status: "",
   });
   const [assignModal, setAssignModal] = useState<Delivery | null>(null);
+  const [manifestBusy, setManifestBusy] = useState<string | null>(null);
+
+  async function handleManifest(deliveryId: string) {
+    setManifestBusy(deliveryId);
+    try {
+      const name = await downloadManifest(deliveryId);
+      toast.success(`${name} downloaded.`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to generate the manifest.");
+    } finally {
+      setManifestBusy(null);
+    }
+  }
 
   useEffect(() => {
     async function load() {
@@ -188,6 +204,7 @@ export default function DeliveriesPage() {
           values={filters}
           onChange={(key, value) => setFilters((prev) => ({ ...prev, [key]: value }))}
           onReset={() => setFilters({ search: "", status: "" })}
+          right={<ExportMenu kind="deliveries" filters={{ search: filters.search, status: filters.status }} />}
         />
 
         {loading ? (
@@ -251,6 +268,15 @@ export default function DeliveriesPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        loading={manifestBusy === delivery.id}
+                        onClick={() => handleManifest(delivery.id)}
+                        leftIcon={<FileDown className="w-3.5 h-3.5" />}
+                      >
+                        Manifest
+                      </Button>
                       {delivery.status === "pending" && (
                         <Button
                           size="sm"

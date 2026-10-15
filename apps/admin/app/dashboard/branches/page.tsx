@@ -19,8 +19,10 @@ import {
   Modal,
   PageHeader,
   useToast,
+  ExportMenu,
 } from "@/components/ui";
 import { api } from "@/lib/api/client";
+import { useCan } from "@/lib/auth-context";
 
 interface Branch {
   id: string;
@@ -63,6 +65,8 @@ export default function BranchesPage() {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editingBranch, setEditingBranch] = useState<Branch | null>(null);
+  // Mirrors @Roles('super_admin','admin') on the branch BFF writes.
+  const canManage = useCan("super_admin", "admin");
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<FormState>(emptyForm);
 
@@ -135,9 +139,14 @@ export default function BranchesPage() {
           description="Your Rivers State branches — Igboh Etche and Elelenwo (Port-Harcourt)."
           icon={<Building2 className="w-5 h-5" />}
           actions={
-            <Button onClick={openAddModal} leftIcon={<Plus className="w-4 h-4" />}>
-              Add Branch
-            </Button>
+            <div className="flex items-center gap-2">
+              <ExportMenu kind="branches" />
+              {canManage && (
+                <Button onClick={openAddModal} leftIcon={<Plus className="w-4 h-4" />}>
+                  Add Branch
+                </Button>
+              )}
+            </div>
           }
         />
 
@@ -170,9 +179,11 @@ export default function BranchesPage() {
                 Add your first branch to start assigning inventory, staff and orders.
               </p>
             </div>
-            <Button onClick={openAddModal} leftIcon={<Plus className="w-4 h-4" />}>
-              Add Branch
-            </Button>
+            {canManage && (
+              <Button onClick={openAddModal} leftIcon={<Plus className="w-4 h-4" />}>
+                Add Branch
+              </Button>
+            )}
           </Card>
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -221,14 +232,16 @@ export default function BranchesPage() {
                 </div>
 
                 <div className="mt-4 border-t border-slate-100 pt-3">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => openEditModal(branch)}
-                    leftIcon={<PencilLine className="w-3.5 h-3.5" />}
-                  >
-                    Edit Branch
-                  </Button>
+                  {canManage && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => openEditModal(branch)}
+                      leftIcon={<PencilLine className="w-3.5 h-3.5" />}
+                    >
+                      Edit Branch
+                    </Button>
+                  )}
                 </div>
               </Card>
             ))}

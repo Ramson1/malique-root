@@ -102,3 +102,66 @@
     border-radius: 3px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Print styles — apply to every admin dashboard page via the shared layout.
+   Strips app chrome (sidebar, top bar, footer, buttons, filters) and lets the
+   content area flow naturally across pages so tables/cards print cleanly.
+--------------------------------------------------------------------------- */
+@media print {
+  /* Let the whole document scroll/print instead of the fixed app frame */
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  .app-canvas,
+  .app-canvas > div,
+  .app-canvas main {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+
+  /* Hide navigation chrome and anything explicitly opted out */
+  aside,
+  header,
+  footer,
+  .no-print,
+  button,
+  input,
+  select,
+  textarea,
+  [role="dialog"] {
+    display: none !important;
+  }
+
+  /* Letterhead (hidden on screen, shown on paper) */
+  .print-letterhead {
+    padding: 0 0 12px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid #0f2a4a;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  /* Keep cards/tables from splitting awkwardly and preserve colors */
+  table {
+    page-break-inside: auto;
+  }
+
+  tr {
+    page-break-inside: avoid;
+  }
+
+  .print-letterhead,
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

@@ -77,30 +77,6 @@ export default function ReportPage() {
     [],
   );
 
-  const exportHref = useMemo(() => {
-    if (!summary) return "";
-    const rows: string[][] = [
-      ["Malique Oil and Gas — Shift / Period Cash-Up"],
-      [`Period,${filters.rangeStart || "start"} to,${filters.rangeEnd || "today"}`],
-      [],
-      ["Metric", "Value"],
-      ["Transactions", String(summary.transactions)],
-      ["Gross Sales", String(summary.grossSales)],
-      ["Discounts", String(summary.discounts)],
-      ["Voided Amount", String(summary.voided)],
-      ["Voided Count", String(summary.voidedCount)],
-      ["Cash", String(summary.byPaymentMethod.cash)],
-      ["Transfer", String(summary.byPaymentMethod.transfer)],
-      ["Card / POS", String(summary.byPaymentMethod.pos)],
-      ["Gas Qty", String(summary.gas.quantity)],
-      ["Gas Value", String(summary.gas.value)],
-      ["Items Qty", String(summary.items.quantity)],
-      ["Items Value", String(summary.items.value)],
-    ];
-    const csv = rows.map((r) => r.join(",")).join("\n");
-    return `data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`;
-  }, [summary, filters.rangeStart, filters.rangeEnd]);
-
   const paymentBreakdown = summary
     ? [
         { label: "Cash", value: summary.byPaymentMethod.cash, icon: <Banknote className="h-4 w-4" /> },
@@ -119,7 +95,12 @@ export default function ReportPage() {
           actions={
             <div className="flex items-center gap-2">
               <ExportMenu
-                options={[{ format: "csv", label: "Download CSV", href: exportHref }]}
+                kind="pos-sales"
+                filters={{
+                  branchId: summary?.branchId,
+                  from: filters.rangeStart,
+                  to: filters.rangeEnd,
+                }}
                 disabled={!summary}
               />
               <button

@@ -25,8 +25,10 @@ import {
   type Column,
   type FilterField,
   useToast,
+  ExportMenu,
 } from "@/components/ui";
 import { api } from "@/lib/api/client";
+import { useCan } from "@/lib/auth-context";
 
 interface Announcement {
   id: string;
@@ -121,6 +123,8 @@ export default function AnnouncementsPage() {
   });
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState<Announcement | null>(null);
+  // Mirrors @Roles('super_admin','admin','branch_manager') on the announcements BFF writes.
+  const canManage = useCan("super_admin", "admin", "branch_manager");
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<FormState>(emptyForm);
 
@@ -346,9 +350,11 @@ export default function AnnouncementsPage() {
           description="What you publish here appears on the Malique website — gas availability, promo prices and the latest news."
           icon={<Megaphone className="w-5 h-5" />}
           actions={
-            <Button onClick={openAddModal} leftIcon={<Plus className="w-4 h-4" />}>
-              New Announcement
-            </Button>
+            canManage ? (
+              <Button onClick={openAddModal} leftIcon={<Plus className="w-4 h-4" />}>
+                New Announcement
+              </Button>
+            ) : undefined
           }
         />
 
@@ -357,6 +363,12 @@ export default function AnnouncementsPage() {
           values={filters}
           onChange={setFilter}
           onReset={() => setFilters({ search: "", status: "", type: "" })}
+          right={
+            <ExportMenu
+              kind="announcements"
+              filters={{ search: filters.search, status: filters.status, type: filters.type }}
+            />
+          }
         />
 
         <DataGrid
@@ -368,8 +380,9 @@ export default function AnnouncementsPage() {
           emptyTitle="No announcements yet"
           emptyHint="Create your first announcement to keep customers informed on the website."
           emptyIcon={<Megaphone className="h-6 w-6" />}
-          rowActions={(a) => (
-            <>
+          rowActions={(a) =>
+            canManage ? (
+              <>
               <Button
                 variant="ghost"
                 size="icon"
@@ -410,8 +423,9 @@ export default function AnnouncementsPage() {
               >
                 <Trash2 className="w-4 h-4 text-red-500" />
               </Button>
-            </>
-          )}
+              </>
+            ) : null
+          }
         />
       </div>
 

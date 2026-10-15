@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, ShoppingCart, CheckCircle2, Truck, Cog } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard-layout";
@@ -13,8 +13,10 @@ import {
   useToast,
   type Column,
   type FilterField,
+  ExportMenu,
 } from "@/components/ui";
 import { api } from "@/lib/api/client";
+import { downloadReport } from "@/lib/export";
 
 interface Order {
   id: string;
@@ -79,6 +81,7 @@ function OrdersInner() {
   const [committedSearch, setCommittedSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const fetchOrders = useCallback(async () => {
     setLoading(true);
@@ -91,6 +94,7 @@ function OrdersInner() {
       const data = await api.get<OrdersResponse>(`/admin/orders?${params.toString()}`);
       setOrders(data.orders ?? []);
       setTotalPages(data.totalPages ?? 1);
+      setSelected(new Set());
     } catch {
       toast.error("Could not load orders. Please retry.");
       setOrders([]);
@@ -123,6 +127,8 @@ function OrdersInner() {
       toast.error("Failed to update order status.");
     }
   }
+
+  const selectedIds = useMemo(() => [...selected], [selected]);
 
   const filterFields: FilterField[] = [
     { key: "search", type: "search", placeholder: "Search by order number or customer…" },
@@ -213,13 +219,44 @@ function OrdersInner() {
             setCurrentPage(1);
           }}
           onReset={() => setFilters({ status: "", search: "" })}
+          right={
+            <ExportMenu
+              kind="orders"
+              filters={{ status: filters.status, search: committedSearch }}
+              onPick={
+                selectedIds.length > 0
+                  ? (format) =>
+                      downloadReport("orders", format, {
+                        status: filters.status,
+                        search: committedSearch,
+                        ids: selectedIds.join(","),
+                      })
+                  : undefined
+              }
+            />
+          }
         />
+
+        {selectedIds.length > 0 && (
+          <div className="flex items-center justify-between rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800">
+            <span>
+              <strong>{selectedIds.length}</strong> order{selectedIds.length > 1 ? "s" : ""} selected —
+              Export will cover only the selected rows.
+            </span>
+            <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
+              Clear selection
+            </Button>
+          </div>
+        )}
 
         <DataGrid
           columns={columns}
           rows={orders}
           loading={loading}
           getRowId={(r) => r.id}
+          selectable
+          selectedIds={selected}
+          onSelectionChange={(ids) => setSelected(new Set(ids))}
           onRowClick={(o) => router.push(`/dashboard/orders/${o.id}`)}
           emptyTitle="No orders found"
           emptyHint="Adjust your filters, or new orders will appear here as customers order."

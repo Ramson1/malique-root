@@ -3,91 +3,25 @@ import * as bcrypt from 'bcrypt';
 import * as QRCode from 'qrcode';
 import { PrismaService } from '../prisma/prisma.service';
 import { generateStaffCode, signBadgeToken } from '../attendance/checkin-token';
+import {
+  num,
+  CATEGORY_TO_UI,
+  CATEGORY_TO_DB,
+  ORDER_STATUS_TO_UI,
+  ORDER_STATUS_TO_DB,
+  DELIVERY_STATUS_TO_UI,
+  DELIVERY_STATUS_TO_DB,
+  ROLE_TO_UI,
+  ROLE_TO_DB,
+  inventoryStatus,
+} from './admin.maps';
 
 // ─── Small helpers ───────────────────────────────────────
-// Coerce a Prisma Decimal | number | null into a plain JS number.
-function num(v: any): number {
-  if (v === null || v === undefined) return 0;
-  if (typeof v === 'number') return v;
-  if (typeof v.toNumber === 'function') return v.toNumber();
-  return Number(v) || 0;
-}
-
 function splitName(full: string | null | undefined) {
   const parts = (full ?? '').trim().split(/\s+/);
   const firstName = parts.shift() ?? '';
   const lastName = parts.join(' ');
   return { firstName, lastName };
-}
-
-// Product category: DB enum <-> admin UI token
-const CATEGORY_TO_UI: Record<string, string> = {
-  refill: 'cylinder-refill',
-  new_cylinder: 'new-cylinder',
-  accessory: 'accessory',
-};
-const CATEGORY_TO_DB: Record<string, string> = {
-  'cylinder-refill': 'refill',
-  'new-cylinder': 'new_cylinder',
-  accessory: 'accessory',
-};
-
-// Order status: DB enum <-> admin UI token
-const ORDER_STATUS_TO_UI: Record<string, string> = {
-  pending: 'pending',
-  confirmed: 'confirmed',
-  preparing: 'processing',
-  out_for_delivery: 'delivering',
-  delivered: 'delivered',
-  cancelled: 'cancelled',
-};
-const ORDER_STATUS_TO_DB: Record<string, string> = {
-  pending: 'pending',
-  confirmed: 'confirmed',
-  processing: 'preparing',
-  delivering: 'out_for_delivery',
-  delivered: 'delivered',
-  cancelled: 'cancelled',
-};
-
-// Delivery status: DB enum <-> admin UI token
-const DELIVERY_STATUS_TO_UI: Record<string, string> = {
-  assigned: 'pending',
-  picked_up: 'delivering',
-  in_transit: 'delivering',
-  delivered: 'delivered',
-  failed: 'pending',
-  returned: 'pending',
-};
-const DELIVERY_STATUS_TO_DB: Record<string, string> = {
-  pending: 'assigned',
-  delivering: 'in_transit',
-  delivered: 'delivered',
-};
-
-// Staff role: DB enum <-> admin UI token.
-// super_admin is intentionally absent from ROLE_TO_DB so it can never be
-// created or assigned through the admin portal (dev-only, seeded directly).
-// `staff` is the Secretary / POS role; `rider` is the delivery-partner role.
-const ROLE_TO_UI: Record<string, string> = {
-  super_admin: 'admin',
-  admin: 'admin',
-  branch_manager: 'manager',
-  staff: 'staff',
-  rider: 'rider',
-};
-const ROLE_TO_DB: Record<string, string> = {
-  admin: 'admin',
-  manager: 'branch_manager',
-  staff: 'staff',
-  rider: 'rider',
-};
-
-function inventoryStatus(qty: number, min: number): string {
-  if (qty <= 0) return 'out_of_stock';
-  if (qty <= Math.floor(min / 2)) return 'critical';
-  if (qty <= min) return 'low';
-  return 'in_stock';
 }
 
 const MONTHS = [

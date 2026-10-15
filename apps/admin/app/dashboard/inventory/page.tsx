@@ -25,6 +25,7 @@ import {
   useToast,
   type Column,
   type FilterField,
+  ExportMenu,
 } from "@/components/ui";
 import { api } from "@/lib/api/client";
 
@@ -270,6 +271,12 @@ export default function InventoryPage() {
           values={filters}
           onChange={(key, value) => setFilters((prev) => ({ ...prev, [key]: value }))}
           onReset={() => setFilters({ search: "", branch: "", status: "" })}
+          right={
+            <ExportMenu
+              kind="inventory"
+              filters={{ search: filters.search, status: filters.status, branchId: filters.branch }}
+            />
+          }
         />
 
         <DataGrid

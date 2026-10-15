@@ -22,6 +22,7 @@ import {
   PageHeader,
   SegmentedControl,
   useToast,
+  ExportMenu,
 } from "@/components/ui";
 import { api } from "@/lib/api/client";
 
@@ -148,7 +149,10 @@ export default function MessagesPage() {
           actions={newCount > 0 ? <Badge tone="red">{newCount} new</Badge> : undefined}
         />
 
-        <SegmentedControl options={FILTERS} value={filter} onChange={(v) => setFilter(v)} />
+        <div className="flex items-center justify-between gap-3">
+          <SegmentedControl options={FILTERS} value={filter} onChange={(v) => setFilter(v)} />
+          <ExportMenu kind="messages" filters={{ status: filter }} />
+        </div>
 
         <Card padded={false}>
           {loading ? (

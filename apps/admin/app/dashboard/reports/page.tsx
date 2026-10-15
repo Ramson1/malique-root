@@ -35,13 +35,24 @@ interface BranchOption {
   name: string;
 }
 
-type Kind = "sales" | "gas-balance" | "attendance" | "payroll";
+type Kind = string;
 
 const KINDS: { value: Kind; label: string }[] = [
   { value: "sales", label: "Sales" },
+  { value: "orders", label: "Orders" },
+  { value: "pos-sales", label: "POS Sales" },
+  { value: "customers", label: "Customers" },
+  { value: "products", label: "Products" },
+  { value: "inventory", label: "Inventory" },
+  { value: "deliveries", label: "Deliveries" },
+  { value: "staff", label: "Staff" },
+  { value: "branches", label: "Branches" },
   { value: "gas-balance", label: "Gas Balance" },
   { value: "attendance", label: "Attendance" },
   { value: "payroll", label: "Payroll" },
+  { value: "announcements", label: "Announcements" },
+  { value: "messages", label: "Messages" },
+  { value: "audit", label: "Audit Trail" },
 ];
 
 const FORMATS: { fmt: string; label: string; icon: any }[] = [

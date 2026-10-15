@@ -30,6 +30,7 @@ import {
   useToast,
   type Column,
   type TabItem,
+  ExportMenu,
 } from "@/components/ui";
 import { api } from "@/lib/api/client";
 
@@ -521,7 +522,9 @@ export default function GasPage() {
           description="Checkmate everything: what you bought, what you dispensed, and what should remain."
           icon={<Flame className="w-5 h-5" />}
           actions={
-            <Button
+            <div className="flex items-center gap-2">
+              <ExportMenu kind="gas-balance" filters={{ branchId, from, to }} />
+              <Button
               variant="outline"
               size="sm"
               leftIcon={<Download className="w-4 h-4" />}
@@ -542,6 +545,7 @@ export default function GasPage() {
             >
               Export Purchases
             </Button>
+            </div>
           }
         />
 

@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   Circle,
   XCircle,
+  FileDown,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import {
@@ -24,6 +25,7 @@ import {
   useToast,
 } from "@/components/ui";
 import { api } from "@/lib/api/client";
+import { downloadInvoice } from "@/lib/export";
 
 interface OrderDetail {
   id: string;
@@ -125,6 +127,19 @@ export default function OrderDetailPage() {
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+
+  async function handleDownloadInvoice() {
+    setDownloading(true);
+    try {
+      const name = await downloadInvoice(order!.id);
+      toast.success(`${name} downloaded.`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to generate the invoice.");
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   useEffect(() => {
     async function fetchOrder() {
@@ -208,6 +223,14 @@ export default function OrderDetailPage() {
               <Badge tone={STATUS_TONE[order.status] ?? "neutral"} dot>
                 <span className="capitalize">{order.status}</span>
               </Badge>
+              <Button
+                variant="secondary"
+                onClick={handleDownloadInvoice}
+                loading={downloading}
+                leftIcon={<FileDown className="w-4 h-4" />}
+              >
+                Invoice PDF
+              </Button>
               {order.status !== "delivered" && order.status !== "cancelled" && (
                 <Button
                   variant="outline"

@@ -15,8 +15,10 @@ import {
   PageHeader,
   useToast,
   type FilterField,
+  ExportMenu,
 } from "@/components/ui";
 import { api } from "@/lib/api/client";
+import { useCan } from "@/lib/auth-context";
 
 interface Product {
   id: string;
@@ -70,6 +72,8 @@ export default function ProductsPage() {
   });
   const [showModal, setShowModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  // Mirrors @Roles('super_admin','admin','branch_manager') on the product BFF writes.
+  const canManage = useCan("super_admin", "admin", "branch_manager");
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<FormState>(emptyForm);
 
@@ -170,9 +174,11 @@ export default function ProductsPage() {
           description="Every cylinder, refill and accessory available across your branches."
           icon={<Package className="w-5 h-5" />}
           actions={
-            <Button onClick={openAddModal} leftIcon={<Plus className="w-4 h-4" />}>
-              Add Product
-            </Button>
+            canManage ? (
+              <Button onClick={openAddModal} leftIcon={<Plus className="w-4 h-4" />}>
+                Add Product
+              </Button>
+            ) : undefined
           }
         />
 
@@ -181,6 +187,7 @@ export default function ProductsPage() {
           values={filters}
           onChange={setFilter}
           onReset={() => setFilters({ search: "", category: "" })}
+          right={<ExportMenu kind="products" filters={{ search: filters.search, category: filters.category }} />}
         />
 
         {loading ? (
@@ -232,15 +239,17 @@ export default function ProductsPage() {
                 </div>
                 <div className="mt-3 border-t border-slate-100 pt-3">
                   <Badge tone="slate">{CATEGORY_LABELS[product.category] ?? product.category}</Badge>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="mt-2 w-full"
-                    onClick={() => openEditModal(product)}
-                    leftIcon={<PencilLine className="w-3.5 h-3.5" />}
-                  >
-                    Edit
-                  </Button>
+                  {canManage && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="mt-2 w-full"
+                      onClick={() => openEditModal(product)}
+                      leftIcon={<PencilLine className="w-3.5 h-3.5" />}
+                    >
+                      Edit
+                    </Button>
+                  )}
                 </div>
               </Card>
             ))}

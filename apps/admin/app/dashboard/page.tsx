@@ -113,8 +113,8 @@ export default function DashboardPage() {
       .catch(() => setBranches([]));
   }, []);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     const params = new URLSearchParams();
     if (filters.branchId) params.set("branchId", filters.branchId);
     if (filters.rangeStart) params.set("from", filters.rangeStart);
@@ -123,14 +123,21 @@ export default function DashboardPage() {
       const res = await api.get<DashboardResponse>(`/admin/dashboard?${params.toString()}`);
       setData(res);
     } catch {
-      setData(null);
+      if (!silent) setData(null);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [filters]);
 
   useEffect(() => {
     load();
+  }, [load]);
+
+  // Live dashboard: quietly refresh KPIs/charts every 30s (no skeleton flash)
+  // so the board looks alive during demos without WebSocket infrastructure.
+  useEffect(() => {
+    const id = setInterval(() => load(true), 30_000);
+    return () => clearInterval(id);
   }, [load]);
 
   const setFilter = (key: string, value: string) =>
@@ -208,6 +215,15 @@ export default function DashboardPage() {
             else setFilter(key, value);
           }}
           onReset={() => setFilters({ branchId: "", rangeStart: "", rangeEnd: "" })}
+          right={
+            <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+              </span>
+              Live · auto-refresh 30s
+            </span>
+          }
         />
 
         {/* KPI row */}

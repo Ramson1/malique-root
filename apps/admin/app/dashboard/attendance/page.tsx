@@ -11,6 +11,7 @@ import {
   StatTile,
   type Column,
   type FilterField,
+  ExportMenu,
 } from "@/components/ui";
 import { api } from "@/lib/api/client";
 
@@ -215,6 +216,17 @@ export default function AttendancePage() {
           values={filters}
           onChange={(key, value) => setFilters((prev) => ({ ...prev, [key]: value }))}
           onReset={() => setFilters({ search: "", date: "", branch: "" })}
+          right={
+            <ExportMenu
+              kind="attendance"
+              filters={{
+                search: filters.search,
+                branchId: filters.branch,
+                from: filters.date,
+                to: filters.date,
+              }}
+            />
+          }
         />
 
         <DataGrid

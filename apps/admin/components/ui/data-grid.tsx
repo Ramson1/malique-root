@@ -33,6 +33,15 @@ export interface DataGridProps<T> {
   pageSize?: number;
   className?: string;
   defaultSort?: { key: string; dir: "asc" | "desc" };
+  // Optional checkbox row-selection (for bulk actions / exporting selected rows).
+  selectable?: boolean;
+  selectedIds?: Set<string>;
+  onSelectionChange?: (ids: string[]) => void;
+}
+
+function defaultRowId<T>(row: T, idx: number): string {
+  const id = (row as { id?: unknown }).id;
+  return typeof id === "string" && id ? id : String(idx);
 }
 
 function getSortValue<T>(col: Column<T>, row: T): string | number {
@@ -54,6 +63,9 @@ export function DataGrid<T>({
   pageSize = 0,
   className = "",
   defaultSort,
+  selectable = false,
+  selectedIds,
+  onSelectionChange,
 }: DataGridProps<T>) {
   const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc" } | null>(
     defaultSort ?? null,
@@ -91,7 +103,28 @@ export function DataGrid<T>({
     });
   }
 
-  const colCount = columns.length + (rowActions ? 1 : 0);
+  const colCount = columns.length + (rowActions ? 1 : 0) + (selectable ? 1 : 0);
+
+  const rowKey = (row: T, idx: number) => (getRowId ? getRowId(row) : defaultRowId(row, idx));
+  const selection = selectedIds ?? new Set<string>();
+  const pageIds = selectable ? view.map((row, idx) => rowKey(row, idx)) : [];
+  const allPageSelected = pageIds.length > 0 && pageIds.every((id) => selection.has(id));
+
+  function toggleRow(id: string) {
+    if (!onSelectionChange) return;
+    const next = new Set(selection);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    onSelectionChange([...next]);
+  }
+
+  function togglePage() {
+    if (!onSelectionChange) return;
+    const next = new Set(selection);
+    if (allPageSelected) pageIds.forEach((id) => next.delete(id));
+    else pageIds.forEach((id) => next.add(id));
+    onSelectionChange([...next]);
+  }
 
   return (
     <div className={`overflow-hidden rounded-2xl border border-slate-200 bg-white ${className}`}>
@@ -99,6 +132,18 @@ export function DataGrid<T>({
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr className="sticky top-0 z-10 bg-slate-50/95 backdrop-blur border-b border-slate-200">
+              {selectable && (
+                <th className="w-10 px-4 py-3 text-left">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all on page"
+                    checked={allPageSelected}
+                    onChange={togglePage}
+                    onClick={(e) => e.stopPropagation()}
+                    className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-navy-900"
+                  />
+                </th>
+              )}
               {columns.map((col) => (
                 <th
                   key={col.key}
@@ -144,7 +189,7 @@ export function DataGrid<T>({
             {loading ? (
               Array.from({ length: 5 }).map((_, i) => (
                 <tr key={i} className="border-b border-slate-100">
-                  {Array.from({ length: colCount }).map((__, j) => (
+                  {Array.from({ length: colCount }).map((_, j) => (
                     <td key={j} className="px-4 py-4">
                       <div className="h-4 w-full max-w-[80%] animate-pulse rounded bg-slate-100" />
                     </td>
@@ -166,12 +211,25 @@ export function DataGrid<T>({
             ) : (
               view.map((row, idx) => (
                 <tr
-                  key={getRowId ? getRowId(row) : idx}
+                  key={rowKey(row, idx)}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                   className={`border-b border-slate-100 transition-colors last:border-0 ${
+                    selection.has(rowKey(row, idx)) ? "bg-amber-50/60" : ""
+                  } ${
                     onRowClick ? "cursor-pointer hover:bg-slate-50" : "hover:bg-slate-50/60"
                   }`}
                 >
+                  {selectable && (
+                    <td className="px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        aria-label="Select row"
+                        checked={selection.has(rowKey(row, idx))}
+                        onChange={() => toggleRow(rowKey(row, idx))}
+                        className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-navy-900"
+                      />
+                    </td>
+                  )}
                   {columns.map((col) => (
                     <td
                       key={col.key}

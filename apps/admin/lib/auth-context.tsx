@@ -129,3 +129,11 @@ export function useAuth(): AuthContextValue {
   }
   return ctx;
 }
+
+// Client-side role gate mirroring the BFF @Roles decorators, e.g.
+// useCan("super_admin", "admin", "branch_manager") hides admin-only actions
+// from staff so the UI never offers a call the API would reject.
+export function useCan(...roles: string[]): boolean {
+  const { user } = useAuth();
+  return !!user && roles.includes(user.role);
+}

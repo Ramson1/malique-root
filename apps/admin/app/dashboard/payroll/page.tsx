@@ -27,6 +27,7 @@ import {
   PageHeader,
   type Column,
   useToast,
+  ExportMenu,
 } from "@/components/ui";
 import { api } from "@/lib/api/client";
 
@@ -324,6 +325,7 @@ export default function PayrollPage() {
               </Select>
             </div>
             <div className="ml-auto flex items-center gap-2">
+              <ExportMenu kind="payroll" filters={{ branchId, period }} />
               <Button variant="outline" size="sm" leftIcon={<Printer className="w-4 h-4" />} onClick={() => window.print()}>
                 Print
               </Button>

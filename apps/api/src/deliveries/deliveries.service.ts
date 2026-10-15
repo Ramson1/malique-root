@@ -126,7 +126,7 @@ export class DeliveriesService {
       }
     }
 
-    return this.prisma.delivery.update({
+    const updated = await this.prisma.delivery.update({
       where: { id },
       data: updateData,
       include: {
@@ -138,5 +138,22 @@ export class DeliveriesService {
         },
       },
     });
+
+    // Keep the linked order's lifecycle in sync so the admin Orders page and
+    // analytics always reflect what the rider just did (never downgrade a
+    // cancelled or already-delivered order).
+    const orderSync: Record<string, string> = {
+      picked_up: 'out_for_delivery',
+      in_transit: 'out_for_delivery',
+      delivered: 'delivered',
+    };
+    const nextOrderStatus = orderSync[dto.status as string];
+    if (nextOrderStatus && updated.order && updated.order.status !== 'cancelled' && updated.order.status !== 'delivered') {
+      await this.prisma.order
+        .update({ where: { id: updated.orderId }, data: { status: nextOrderStatus as any } })
+        .catch(() => undefined);
+    }
+
+    return updated;
   }
 }

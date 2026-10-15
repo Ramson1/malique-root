@@ -27,6 +27,12 @@ export class CreateOrderDto {
   @IsString()
   branchId: string;
 
+  // Staff (admin/secretary) may create an order on behalf of a customer.
+  // Ignored for customer tokens — the JWT subject always wins.
+  @IsOptional()
+  @IsString()
+  customerId?: string;
+
   @IsOptional()
   @IsString()
   orderType?: string;
