@@ -46,6 +46,18 @@ export class DeliveriesController {
     return this.deliveriesService.assignRider(id, dto);
   }
 
+  // Rider home-screen counters. Declared before ':id' so the literal paths
+  // are never swallowed by the id route.
+  @Get('stats/today')
+  todayStats(@CurrentUser() user: any) {
+    return this.deliveriesService.todayStats(user.id);
+  }
+
+  @Get('earnings')
+  earnings(@CurrentUser() user: any) {
+    return this.deliveriesService.earnings(user.id);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.deliveriesService.findOne(id);

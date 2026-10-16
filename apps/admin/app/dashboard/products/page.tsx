@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Plus, PencilLine, Package } from "lucide-react";
+import { Plus, PencilLine, Package, Tags } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard-layout";
 import {
   Card,
@@ -27,10 +27,18 @@ interface Product {
   category: string;
   price: number;
   weight?: string;
+  sizes?: number[];
   isActive: boolean;
   imageUrl?: string;
   createdAt: string;
 }
+
+interface Branch {
+  id: string;
+  name: string;
+}
+
+type PriceEntry = { sizeKg: number; price: string };
 
 const CATEGORY_LABELS: Record<string, string> = {
   "cylinder-refill": "Cylinder Refill",
@@ -76,6 +84,14 @@ export default function ProductsPage() {
   const canManage = useCan("super_admin", "admin", "branch_manager");
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<FormState>(emptyForm);
+
+  // Global price control modal state.
+  const [showPrices, setShowPrices] = useState(false);
+  const [pricesProduct, setPricesProduct] = useState<Product | null>(null);
+  const [priceEntries, setPriceEntries] = useState<PriceEntry[]>([]);
+  const [priceScope, setPriceScope] = useState<string>("all"); // "all" or a branchId
+  const [branches, setBranches] = useState<Branch[]>([]);
+  const [pricesSaving, setPricesSaving] = useState(false);
 
   useEffect(() => {
     async function fetchProducts() {
@@ -166,6 +182,71 @@ export default function ProductsPage() {
     }
   }
 
+  function openPricesModal(product: Product) {
+    setPricesProduct(product);
+    setPriceScope("all");
+    const sizes =
+      product.sizes && product.sizes.length ? product.sizes.map(Number) : [0];
+    const primary = sizes[0] || 0;
+    const kgBased =
+      product.category === "cylinder-refill" ||
+      product.category === "new-cylinder";
+    setPriceEntries(
+      sizes.map((sizeKg) => ({
+        sizeKg,
+        price: String(
+          kgBased && primary > 0
+            ? Math.round((product.price * sizeKg) / primary)
+            : product.price,
+        ),
+      })),
+    );
+    setShowPrices(true);
+    if (!branches.length) {
+      api
+        .get<{ branches: Branch[] }>("/admin/branches")
+        .then((data) => setBranches(data.branches ?? []))
+        .catch(() => undefined);
+    }
+  }
+
+  async function handleSavePrices(e: React.FormEvent) {
+    e.preventDefault();
+    if (!pricesProduct) return;
+    const entries = priceEntries
+      .map((en) => ({ sizeKg: Number(en.sizeKg), price: Number(en.price) }))
+      .filter(
+        (en) =>
+          Number.isFinite(en.sizeKg) &&
+          en.sizeKg >= 0 &&
+          Number.isFinite(en.price) &&
+          en.price >= 0,
+      );
+    if (!entries.length) {
+      toast.error("Enter at least one valid price.");
+      return;
+    }
+    if (priceScope !== "all" && !priceScope) {
+      toast.error("Pick a branch or apply to all branches.");
+      return;
+    }
+    setPricesSaving(true);
+    try {
+      await api.put(`/admin/products/${pricesProduct.id}/prices`, {
+        entries,
+        ...(priceScope === "all"
+          ? { allBranches: true }
+          : { branchId: priceScope }),
+      });
+      toast.success("Prices updated — live on the website and POS now.");
+      setShowPrices(false);
+    } catch {
+      toast.error("Failed to save prices. Please check the values.");
+    } finally {
+      setPricesSaving(false);
+    }
+  }
+
   return (
     <DashboardLayout title="Products" subtitle="Manage your product catalog">
       <div className="space-y-6">
@@ -240,15 +321,24 @@ export default function ProductsPage() {
                 <div className="mt-3 border-t border-slate-100 pt-3">
                   <Badge tone="slate">{CATEGORY_LABELS[product.category] ?? product.category}</Badge>
                   {canManage && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="mt-2 w-full"
-                      onClick={() => openEditModal(product)}
-                      leftIcon={<PencilLine className="w-3.5 h-3.5" />}
-                    >
-                      Edit
-                    </Button>
+                    <div className="mt-2 grid grid-cols-2 gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openEditModal(product)}
+                        leftIcon={<PencilLine className="w-3.5 h-3.5" />}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openPricesModal(product)}
+                        leftIcon={<Tags className="w-3.5 h-3.5" />}
+                      >
+                        Prices
+                      </Button>
+                    </div>
                   )}
                 </div>
               </Card>
@@ -317,6 +407,83 @@ export default function ProductsPage() {
             onChange={(e) => setForm({ ...form, weight: e.target.value })}
             placeholder="e.g. 12.5kg"
           />
+        </form>
+      </Modal>
+
+      <Modal
+        open={showPrices}
+        onClose={() => setShowPrices(false)}
+        title={pricesProduct ? `Prices — ${pricesProduct.name}` : "Prices"}
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setShowPrices(false)}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              form="prices-form"
+              loading={pricesSaving}
+              disabled={pricesSaving}
+            >
+              Save Prices
+            </Button>
+          </>
+        }
+      >
+        <form id="prices-form" onSubmit={handleSavePrices} className="space-y-4">
+          <p className="text-xs text-slate-500">
+            Prices saved here apply immediately to the customer website
+            catalog, POS and server-side order totals.
+          </p>
+          <Select
+            label="Apply to"
+            name="scope"
+            value={priceScope}
+            onChange={(e) => setPriceScope(e.target.value)}
+          >
+            <option value="all">All branches (global)</option>
+            {branches.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
+            ))}
+          </Select>
+          <div className="space-y-3">
+            {priceEntries.map((entry, idx) => (
+              <div key={entry.sizeKg} className="flex items-end gap-3">
+                <div className="w-32 shrink-0">
+                  <Input
+                    label={idx === 0 && entry.sizeKg === 0 ? "Flat price" : "Size (kg)"}
+                    type="number"
+                    min={0}
+                    step="0.1"
+                    value={String(entry.sizeKg)}
+                    onChange={(e) =>
+                      setPriceEntries((prev) =>
+                        prev.map((en, i) =>
+                          i === idx ? { ...en, sizeKg: Number(e.target.value) } : en,
+                        ),
+                      )
+                    }
+                  />
+                </div>
+                <Input
+                  label="Price (NGN)"
+                  type="number"
+                  min={0}
+                  value={entry.price}
+                  onChange={(e) =>
+                    setPriceEntries((prev) =>
+                      prev.map((en, i) =>
+                        i === idx ? { ...en, price: e.target.value } : en,
+                      ),
+                    )
+                  }
+                  required
+                />
+              </div>
+            ))}
+          </div>
         </form>
       </Modal>
     </DashboardLayout>

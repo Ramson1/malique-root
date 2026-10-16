@@ -58,6 +58,12 @@ export class CreateOrderDto {
   @IsString()
   deliveryAddress?: string;
 
+  // Contact number for the drop-off (website wizard). Stored on the order
+  // notes when provided so riders can call even if the profile lag is stale.
+  @IsOptional()
+  @IsString()
+  deliveryPhone?: string;
+
   @IsOptional()
   @IsNumber()
   deliveryLat?: number;

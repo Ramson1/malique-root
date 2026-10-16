@@ -29,3 +29,7 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+# Local E2E test artifacts (cookie jars hold session tokens)
+.e2e/
+e2e-*.sh

@@ -2,10 +2,52 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateProductDto, UpdateProductDto } from './dto/create-product.dto';
 import { PaginationDto } from '../common/dto/pagination.dto';
+import { resolveUnitPrice } from './price.util';
 
 @Injectable()
 export class ProductsService {
   constructor(private prisma: PrismaService) {}
+
+  // Public website catalog: active products with the live, branch-resolved
+  // price for every size. The wizard and the server-side order intake both
+  // rely on this same resolution (price.util), so displayed price ==
+  // charged price.
+  async catalog(branchId?: string) {
+    const products = await this.prisma.product.findMany({
+      where: { isActive: true },
+      orderBy: [{ category: 'asc' }, { name: 'asc' }],
+    });
+
+    const prices = products.length
+      ? await this.prisma.productPrice.findMany({
+          where: {
+            productId: { in: products.map((p) => p.id) },
+            ...(branchId ? { branchId } : {}),
+          },
+        })
+      : [];
+
+    const data = products.map((product) => {
+      const productPrices = prices.filter((p) => p.productId === product.id);
+      const sizes =
+        Array.isArray(product.sizes) && product.sizes.length
+          ? product.sizes
+          : [0]; // accessories without explicit sizes: single priced option
+      return {
+        id: product.id,
+        name: product.name,
+        category: product.category,
+        description: product.description,
+        imageUrl: product.imageUrl,
+        options: sizes.map((kg) => ({
+          sizeKg: kg,
+          price: resolveUnitPrice(product, productPrices, kg),
+        })),
+      };
+    });
+
+    return { branchId: branchId ?? null, data };
+  }
 
   async findAll(pagination: PaginationDto, category?: string) {
     const where: any = {};

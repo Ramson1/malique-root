@@ -13,11 +13,11 @@ import { CustomersService } from './customers.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { CreateAddressDto } from './dto/address.dto';
 import { UpdateAddressDto } from './dto/update-address.dto';
-import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { JwtAnyAuthGuard } from '../common/guards/jwt-any-auth.guard';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 
 @Controller('customers')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAnyAuthGuard)
 export class CustomersController {
   constructor(private readonly customersService: CustomersService) {}
 

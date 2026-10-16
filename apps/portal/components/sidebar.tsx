@@ -11,6 +11,8 @@ import {
   ChevronLeft,
   ChevronRight,
   UserRound,
+  ShoppingCart,
+  Send,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 
@@ -33,6 +35,13 @@ const sections: NavSection[] = [
     items: [
       { href: "/dashboard", label: "New Sale", icon: LayoutDashboard },
       { href: "/dashboard/sales", label: "My Transactions", icon: ReceiptText },
+    ],
+  },
+  {
+    title: "Operations",
+    items: [
+      { href: "/dashboard/orders", label: "Orders", icon: ShoppingCart },
+      { href: "/dashboard/dispatch", label: "Dispatch", icon: Send },
     ],
   },
   {

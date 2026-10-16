@@ -27,13 +27,19 @@ interface UserProfile {
   fullName: string;
   email: string;
   phone: string;
-  order_count: number;
-  total_spent: number;
-  loyalty_points: number;
+  orderCount: number;
+  totalSpent: number | string;
+  loyaltyPoints: number;
+}
+
+interface RecentOrder {
+  id: string;
+  status: OrderStatus;
 }
 
 export default function DashboardPage() {
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [recent, setRecent] = useState<RecentOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const { user: authUser, logout } = useAuth();
@@ -54,10 +60,16 @@ export default function DashboardPage() {
           fullName: authUser.fullName || "Customer",
           email: authUser.email || "",
           phone: authUser.phone || "",
-          order_count: 0,
-          total_spent: 0,
-          loyalty_points: 0,
+          orderCount: 0,
+          totalSpent: 0,
+          loyaltyPoints: 0,
         });
+      }
+      try {
+        const res = await api.get<{ data: RecentOrder[] }>('/orders?limit=10');
+        setRecent(res.data ?? []);
+      } catch {
+        setRecent([]);
       } finally {
         setLoading(false);
       }
@@ -80,11 +92,19 @@ export default function DashboardPage() {
     );
   }
 
+  const activeOrder = recent.find(
+    (o) => o.status !== "delivered" && o.status !== "cancelled"
+  );
+  const latestOrder = recent[0];
+  const trackHref = activeOrder
+    ? `/dashboard/orders/${activeOrder.id}`
+    : "/dashboard/orders";
+
   const navItems = [
     { icon: Package, label: "My Orders", href: "/dashboard/orders", desc: "View order history" },
-    { icon: Truck, label: "Track Delivery", href: "/dashboard/deliveries", desc: "Active deliveries" },
-    { icon: MapPin, label: "Addresses", href: "/dashboard/addresses", desc: "Manage delivery addresses" },
-    { icon: User, label: "Profile", href: "/dashboard/profile", desc: "Account settings" },
+    { icon: Truck, label: "Track Delivery", href: trackHref, desc: activeOrder ? "Active delivery" : "No active delivery" },
+    { icon: MapPin, label: "Addresses", href: "/addresses", desc: "Manage delivery addresses" },
+    { icon: User, label: "Profile", href: "/profile", desc: "Account settings" },
   ];
 
   return (
@@ -121,17 +141,17 @@ export default function DashboardPage() {
             </p>
             <div className="grid grid-cols-3 gap-4">
               <div className="bg-white/10 rounded-xl p-3 text-center">
-                <div className="text-2xl font-bold">{user?.order_count || 0}</div>
+                <div className="text-2xl font-bold">{user?.orderCount || 0}</div>
                 <div className="text-xs text-slate-400">Orders</div>
               </div>
               <div className="bg-white/10 rounded-xl p-3 text-center">
                 <div className="text-2xl font-bold">
-                  {user?.total_spent ? formatNaira(user.total_spent) : "₦0"}
+                  {user?.totalSpent ? formatNaira(user.totalSpent) : "₦0"}
                 </div>
                 <div className="text-xs text-slate-400">Total Spent</div>
               </div>
               <div className="bg-white/10 rounded-xl p-3 text-center">
-                <div className="text-2xl font-bold">{user?.loyalty_points || 0}</div>
+                <div className="text-2xl font-bold">{user?.loyaltyPoints || 0}</div>
                 <div className="text-xs text-slate-400">Loyalty Pts</div>
               </div>
             </div>
@@ -162,14 +182,26 @@ export default function DashboardPage() {
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center">
           <h3 className="text-lg font-bold text-navy-900 mb-2">Need a refill?</h3>
           <p className="text-sm text-slate-600 mb-4">
-            Order now and get it delivered to your doorstep
+            {latestOrder
+              ? "Re-order your usual in one tap, or build a fresh order."
+              : "Order now and get it delivered to your doorstep"}
           </p>
-          <Link
-            href="/order"
-            className="inline-flex items-center justify-center h-11 px-8 rounded-lg bg-amber-600 text-white text-sm font-semibold hover:bg-amber-700 transition-colors"
-          >
-            Order Gas Now
-          </Link>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link
+              href={latestOrder ? `/order?repeat=${latestOrder.id}` : "/order"}
+              className="inline-flex items-center justify-center h-11 px-8 rounded-lg bg-amber-600 text-white text-sm font-semibold hover:bg-amber-700 transition-colors"
+            >
+              {latestOrder ? "Re-Order Your Last Order" : "Order Gas Now"}
+            </Link>
+            {!latestOrder && (
+              <Link
+                href="/order"
+                className="inline-flex items-center justify-center h-11 px-8 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors"
+              >
+                Browse Products
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     </div>

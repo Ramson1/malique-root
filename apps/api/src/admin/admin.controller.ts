@@ -5,6 +5,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -12,6 +13,7 @@ import { AdminService } from './admin.service';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
 
 // Admin BFF: serves the /admin/* contract consumed by the admin portal,
 // shaping Prisma data into the exact payloads each dashboard page expects.
@@ -49,16 +51,23 @@ export class AdminController {
   // Orders
   @Get('orders')
   listOrders(
+    @CurrentUser() user: any,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
     @Query('status') status?: string,
     @Query('search') search?: string,
+    @Query('branchId') branchId?: string,
   ) {
+    // Secretaries and other branch staff only ever see their own branch's
+    // queue; admins can still scope explicitly or see everything.
+    const privileged = ['super_admin', 'admin'].includes(user?.role);
+    const scopedBranchId = branchId || (!privileged ? user?.branchId : undefined);
     return this.adminService.listOrders({
       page: page ? Number(page) : undefined,
       limit: limit ? Number(limit) : undefined,
       status,
       search,
+      branchId: scopedBranchId,
     });
   }
 
@@ -120,6 +129,13 @@ export class AdminController {
   @Roles('super_admin', 'admin', 'branch_manager')
   updateProduct(@Param('id') id: string, @Body() body: any) {
     return this.adminService.updateProduct(id, body);
+  }
+
+  // Global price control — per-size prices for one/all branches.
+  @Put('products/:id/prices')
+  @Roles('super_admin', 'admin', 'branch_manager')
+  setProductPrices(@Param('id') id: string, @Body() body: any) {
+    return this.adminService.setProductPrices(id, body);
   }
 
   // Branches

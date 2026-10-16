@@ -10,7 +10,8 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api/client";
 import { RiderLayout } from "@/components/rider-layout";
-import { DeliveryCard, type Delivery } from "@/components/delivery-card";
+import { DeliveryCard } from "@/components/delivery-card";
+import { mapDeliveries, type Delivery } from "@/lib/map-delivery";
 
 function HistoryInner() {
   const searchParams = useSearchParams();
@@ -24,11 +25,19 @@ function HistoryInner() {
 
   const fetchHistory = useCallback(async () => {
     try {
-      const query = dateFilter ? `?date=${dateFilter}&status=delivered` : "?status=delivered";
-      const data = await api.get<Delivery[]>(`/deliveries${query}`);
-      setDeliveries(data);
+      const payload = await api.get<any>("/deliveries?limit=200");
+      let rows = mapDeliveries(payload).filter(
+        (d) => d.status === "delivered",
+      );
+      if (dateFilter) {
+        rows = rows.filter(
+          (d) =>
+            (d.deliveredAt || d.createdAt || "").slice(0, 10) === dateFilter,
+        );
+      }
+      setDeliveries(rows);
       setTotalEarnings(
-        data.reduce((sum, d) => sum + (d.deliveryFee || 0), 0),
+        rows.reduce((sum, d) => sum + (d.deliveryFee || 0), 0),
       );
     } catch {
       setDeliveries([]);

@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import { useAuth } from "@/lib/auth-context";
+import { enablePush } from "@/lib/push-client";
 import { BottomNav } from "./bottom-nav";
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -13,6 +15,12 @@ interface RiderLayoutProps {
 export function RiderLayout({ children, title }: RiderLayoutProps) {
   const { user, logout } = useAuth();
   const router = useRouter();
+
+  // Once signed in, register the SW + subscribe this device to push so new
+  // assignments alert instantly, even with the app closed.
+  useEffect(() => {
+    if (user) void enablePush();
+  }, [user]);
 
   async function handleLogout() {
     await logout();

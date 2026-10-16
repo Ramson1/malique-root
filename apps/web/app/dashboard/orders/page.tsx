@@ -16,12 +16,12 @@ import {
 
 interface Order {
   id: string;
-  order_number: string;
+  orderNumber: string;
   status: OrderStatus;
-  total_amount: number;
-  payment_status: string;
-  created_at: string;
-  items: { product_name: string; size_kg: number; quantity: number }[];
+  totalAmount: string | number;
+  paymentStatus: string;
+  createdAt: string;
+  items: { product?: { name: string } | null; sizeKg: string | number; quantity: number }[];
 }
 
 export default function OrdersPage() {
@@ -38,8 +38,8 @@ export default function OrdersPage() {
       }
 
       try {
-        const data = await api.get<Order[]>('/orders');
-        setOrders(data);
+        const res = await api.get<{ data: Order[] }>('/orders');
+        setOrders(res.data ?? []);
       } catch {
         setOrders([]);
       } finally {
@@ -101,10 +101,10 @@ export default function OrdersPage() {
                 <div className="flex items-start justify-between mb-3">
                   <div>
                     <div className="text-sm font-mono font-bold text-navy-900">
-                      {order.order_number}
+                      {order.orderNumber}
                     </div>
                     <div className="text-xs text-slate-500 mt-0.5">
-                      {formatDate(order.created_at)}
+                      {formatDate(order.createdAt)}
                     </div>
                   </div>
                   <span
@@ -119,7 +119,7 @@ export default function OrdersPage() {
                 <div className="text-sm text-slate-600 mb-3">
                   {order.items.map((item, i) => (
                     <span key={i}>
-                      {item.product_name} ({item.size_kg}kg) x{item.quantity}
+                      {item.product?.name ?? "Item"} ({Number(item.sizeKg)}kg) x{item.quantity}
                       {i < order.items.length - 1 ? " · " : ""}
                     </span>
                   ))}
@@ -127,7 +127,7 @@ export default function OrdersPage() {
 
                 <div className="flex items-center justify-between pt-3 border-t border-slate-100">
                   <span className="text-lg font-bold text-navy-900">
-                    {formatNaira(order.total_amount)}
+                    {formatNaira(order.totalAmount)}
                   </span>
                   <Link
                     href={`/dashboard/orders/${order.id}`}

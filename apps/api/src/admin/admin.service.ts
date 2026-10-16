@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import * as bcrypt from 'bcrypt';
 import * as QRCode from 'qrcode';
 import { PrismaService } from '../prisma/prisma.service';
+import { PushService } from '../push/push.service';
 import { generateStaffCode, signBadgeToken } from '../attendance/checkin-token';
 import {
   num,
@@ -31,7 +32,10 @@ const MONTHS = [
 
 @Injectable()
 export class AdminService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly push: PushService,
+  ) {}
 
   // ─── Dashboard ─────────────────────────────────────────
   async dashboardStats() {
@@ -387,10 +391,12 @@ export class AdminService {
     limit?: number;
     status?: string;
     search?: string;
+    branchId?: string;
   }) {
     const page = Math.max(1, Number(query.page) || 1);
     const limit = Math.max(1, Number(query.limit) || 20);
     const where: any = {};
+    if (query.branchId) where.branchId = query.branchId;
     if (query.status && query.status !== 'all') {
       where.status = ORDER_STATUS_TO_DB[query.status] ?? query.status;
     }
@@ -432,7 +438,10 @@ export class AdminService {
       total: num(o.totalAmount),
       status: ORDER_STATUS_TO_UI[o.status] ?? o.status,
       branchName: o.branch?.name ?? '—',
+      orderType: o.orderType,
+      paymentStatus: o.paymentStatus,
       paymentMethod: o.paymentMethod ?? '',
+      deliveryFee: num(o.deliveryFee),
       createdAt: o.createdAt.toISOString(),
       updatedAt: o.updatedAt.toISOString(),
     };
@@ -656,6 +665,7 @@ export class AdminService {
       category: CATEGORY_TO_UI[p.category] ?? p.category,
       price: num(p.basePrice),
       weight: p.sizes && p.sizes.length ? `${p.sizes[0]}kg` : undefined,
+      sizes: Array.isArray(p.sizes) ? p.sizes.map((s: any) => Number(s)) : [],
       isActive: p.isActive,
       imageUrl: p.imageUrl ?? undefined,
       createdAt: p.createdAt.toISOString(),
@@ -696,6 +706,83 @@ export class AdminService {
     return this.mapProduct(updated);
   }
 
+  // Global price control: upsert per-size ProductPrice rows for one product
+  // across either one branch or every active branch. Rows take effect
+  // immediately for the website catalog, POS and server-side order pricing.
+  async setProductPrices(id: string, body: any) {
+    const product = await this.prisma.product.findUnique({ where: { id } });
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+
+    const entries: { sizeKg: number; price: number }[] = (
+      Array.isArray(body?.entries) ? body.entries : []
+    )
+      .map((e: any) => ({ sizeKg: Number(e.sizeKg), price: Number(e.price) }))
+      .filter(
+        (e: any) =>
+          Number.isFinite(e.sizeKg) && e.sizeKg >= 0 && Number.isFinite(e.price) && e.price >= 0,
+      );
+    if (!entries.length) {
+      throw new BadRequestException('No valid price entries supplied');
+    }
+
+    const branchIds: string[] = body?.allBranches
+      ? (
+          await this.prisma.branch.findMany({
+            where: { status: 'active' },
+            select: { id: true },
+          })
+        ).map((b) => b.id)
+      : body?.branchId
+        ? [String(body.branchId)]
+        : [];
+    if (!branchIds.length) {
+      throw new BadRequestException('Pick a branch or apply to all branches');
+    }
+
+    let upserted = 0;
+    for (const branchId of branchIds) {
+      for (const entry of entries) {
+        const existing = await this.prisma.productPrice.findFirst({
+          where: { productId: id, branchId, sizeKg: entry.sizeKg },
+          orderBy: { effectiveFrom: 'desc' },
+        });
+        if (existing) {
+          await this.prisma.productPrice.update({
+            where: { id: existing.id },
+            data: { price: entry.price },
+          });
+        } else {
+          await this.prisma.productPrice.create({
+            data: {
+              productId: id,
+              branchId,
+              sizeKg: entry.sizeKg,
+              price: entry.price,
+              effectiveFrom: new Date(),
+            },
+          });
+        }
+        upserted += 1;
+      }
+    }
+
+    // Keep basePrice coherent: it anchors the per-kg fallback for sizes
+    // without an override, so re-point it at the primary size's new price.
+    const primary = Array.isArray(product.sizes) ? Number(product.sizes[0]) : null;
+    const primaryEntry = entries.find((e) => Number(e.sizeKg) === primary);
+    if (primaryEntry) {
+      // Per-kg products: normalise basePrice back to the primary size axis.
+      await this.prisma.product.update({
+        where: { id },
+        data: { basePrice: primaryEntry.price },
+      });
+    }
+
+    return { upserted, branches: branchIds.length };
+  }
+
   // ─── Branches ──────────────────────────────────────────
   async listBranches() {
     const rows = await this.prisma.branch.findMany({ orderBy: { createdAt: 'asc' } });
@@ -709,6 +796,9 @@ export class AdminService {
         email: b.email ?? '',
         isActive: b.status === 'active',
         managerName: b.managerName ?? undefined,
+        latitude: b.latitude ?? null,
+        longitude: b.longitude ?? null,
+        deliveryRadiusKm: Number(b.deliveryRadiusKm ?? 25),
         createdAt: b.createdAt.toISOString(),
       })),
     };
@@ -723,6 +813,13 @@ export class AdminService {
     if (body.phone !== undefined) data.phone = body.phone;
     if (body.email !== undefined) data.email = body.email;
     if (typeof body.isActive === 'boolean') data.status = body.isActive ? 'active' : 'inactive';
+    // Zone delivery pricing needs coordinates + radius on the branch.
+    if (body.latitude !== undefined && body.latitude !== null && body.latitude !== '')
+      data.latitude = Number(body.latitude);
+    if (body.longitude !== undefined && body.longitude !== null && body.longitude !== '')
+      data.longitude = Number(body.longitude);
+    if (body.deliveryRadiusKm !== undefined && body.deliveryRadiusKm !== null && body.deliveryRadiusKm !== '')
+      data.deliveryRadiusKm = Number(body.deliveryRadiusKm);
     return data;
   }
 
@@ -854,6 +951,11 @@ export class AdminService {
     const updated = await this.prisma.delivery.update({
       where: { id },
       data: { riderId, status: 'assigned' },
+      include: { order: { select: { orderNumber: true } } },
+    });
+    void this.push.notifyRidersAssigned(riderId, {
+      orderNumber: updated.order?.orderNumber,
+      address: updated.deliveryAddress,
     });
     return { id: updated.id, riderId, status: 'pending' };
   }

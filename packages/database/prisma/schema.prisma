@@ -284,6 +284,7 @@ model User {
   payroll      Payroll[]
   payrollEntries PayrollEntry[]
   shiftAssignments ShiftAssignment[]
+  pushSubscriptions PushSubscription[]
 
   @@map("malique_users")
 }
@@ -566,6 +567,21 @@ model Payment {
   order         Order               @relation(fields: [orderId], references: [id])
 
   @@map("malique_payments")
+}
+
+// Web-push endpoints registered by staff (mostly riders) so dispatch alerts
+// reach their phones the moment a job is assigned.
+model PushSubscription {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  endpoint  String   @unique
+  keys      Json
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("malique_push_subscriptions")
 }
 
 model Attendance {

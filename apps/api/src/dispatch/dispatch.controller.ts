@@ -29,25 +29,25 @@ export class DispatchController {
   }
 
   @Patch(':id/schedule')
-  @Roles('super_admin', 'admin', 'branch_manager')
+  @Roles('super_admin', 'admin', 'branch_manager', 'staff')
   schedule(@Param('id') id: string, @Body() dto: ScheduleDeliveryDto) {
     return this.dispatchService.schedule(id, dto);
   }
 
   @Post(':id/dispatch')
-  @Roles('super_admin', 'admin', 'branch_manager')
+  @Roles('super_admin', 'admin', 'branch_manager', 'staff')
   dispatch(@Param('id') id: string) {
     return this.dispatchService.markDispatched(id);
   }
 
   @Patch(':id/rider')
-  @Roles('super_admin', 'admin', 'branch_manager')
+  @Roles('super_admin', 'admin', 'branch_manager', 'staff')
   reassign(@Param('id') id: string, @Body() dto: ReassignRiderDto) {
     return this.dispatchService.reassign(id, dto.riderId);
   }
 
   @Patch(':id/status')
-  @Roles('super_admin', 'admin', 'branch_manager')
+  @Roles('super_admin', 'admin', 'branch_manager', 'staff')
   setBoardStatus(@Param('id') id: string, @Body() dto: UpdateBoardStatusDto) {
     return this.dispatchService.setBoardStatus(id, dto.status);
   }

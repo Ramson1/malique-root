@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { PushService } from '../push/push.service';
 import { ScheduleDeliveryDto } from './dto/dispatch.dto';
 
 const ACTIVE_STATUSES = ['assigned', 'picked_up', 'in_transit'];
@@ -10,9 +11,12 @@ function money(n: unknown): number {
 
 @Injectable()
 export class DispatchService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly push: PushService,
+  ) {}
 
-  private mapCard(d: any) {
+  private mapCard(d: any, riderNames: Record<string, string> = {}) {
     return {
       id: d.id,
       orderId: d.orderId,
@@ -20,7 +24,7 @@ export class DispatchService {
       status: d.status,
       priority: d.priority,
       riderId: d.riderId,
-      riderName: d.rider?.fullName ?? '—',
+      riderName: riderNames[d.riderId] ?? '—',
       customerName: d.order?.customer?.fullName ?? '—',
       customerPhone: d.order?.customer?.phone ?? '',
       address: d.deliveryAddress,
@@ -35,6 +39,8 @@ export class DispatchService {
     };
   }
 
+  // Delivery has no Prisma relation for riderId (plain column on the shared
+  // schema), so rider names are resolved with a separate lookup.
   private include() {
     return {
       order: {
@@ -44,9 +50,21 @@ export class DispatchService {
           customer: { select: { fullName: true, phone: true } },
         },
       },
-      rider: { select: { id: true, fullName: true } },
       pickupBranch: { select: { name: true } },
     };
+  }
+
+  private async riderNames(ids: (string | null | undefined)[]) {
+    const unique = [...new Set(ids.filter((id): id is string => Boolean(id)))];
+    if (!unique.length) return {} as Record<string, string>;
+    const rows = await this.prisma.user.findMany({
+      where: { id: { in: unique } },
+      select: { id: true, fullName: true },
+    });
+    return rows.reduce<Record<string, string>>((acc, r: any) => {
+      acc[r.id] = r.fullName;
+      return acc;
+    }, {});
   }
 
   // Dispatch board payload: four status columns + per-rider active load.
@@ -68,7 +86,8 @@ export class DispatchService {
       }),
     ]);
 
-    const cards = deliveries.map((d: any) => this.mapCard(d));
+    const names = await this.riderNames(deliveries.map((d: any) => d.riderId));
+    const cards = deliveries.map((d: any) => this.mapCard(d, names));
     const by = (...statuses: string[]) => cards.filter((c) => statuses.includes(c.status));
 
     // Active load per rider (assigned / picked_up / in_transit).
@@ -107,7 +126,7 @@ export class DispatchService {
       data,
       include: this.include(),
     });
-    return this.mapCard(updated);
+    return this.mapCard(updated, await this.riderNames([updated.riderId]));
   }
 
   // Mark a delivery as dispatched (on the road). Records dispatchedAt.
@@ -122,7 +141,7 @@ export class DispatchService {
       data: { status: 'in_transit', dispatchedAt: d.dispatchedAt ?? new Date() },
       include: this.include(),
     });
-    return this.mapCard(updated);
+    return this.mapCard(updated, await this.riderNames([updated.riderId]));
   }
 
   async reassign(id: string, riderId: string) {
@@ -135,7 +154,12 @@ export class DispatchService {
       data: { riderId, status: 'assigned' },
       include: this.include(),
     });
-    return this.mapCard(updated);
+    // The moment a job is (re)assigned, ping the rider's devices.
+    void this.push.notifyRidersAssigned(riderId, {
+      orderNumber: updated.order?.orderNumber,
+      address: updated.deliveryAddress,
+    });
+    return this.mapCard(updated, await this.riderNames([updated.riderId]));
   }
 
   // Board drag-and-drop status change, keeping the timestamp columns in sync.
@@ -156,6 +180,6 @@ export class DispatchService {
       data,
       include: this.include(),
     });
-    return this.mapCard(updated);
+    return this.mapCard(updated, await this.riderNames([updated.riderId]));
   }
 }

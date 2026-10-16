@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
+import { NestApplication } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
@@ -33,6 +34,15 @@ function isAllowedOrigin(origin?: string): boolean {
 // `pnpm --filter @malique/api dev`.
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // Keep the untouched JSON bytes for webhook signature verification
+  // (Paystack signs the raw body with HMAC-SHA512). `useBodyParser` lives on
+  // the concrete NestApplication class, not the INestApplication interface.
+  (app as NestApplication).useBodyParser('json', {
+    verify: (req: any, _res, buf) => {
+      req.rawBody = buf;
+    },
+  });
 
   // CORS: echo the caller origin when it is allowed (credentials-compatible).
   app.enableCors({

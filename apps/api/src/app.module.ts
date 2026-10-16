@@ -26,6 +26,7 @@ import { MessagesModule } from './messages/messages.module';
 import { StaffCardsModule } from './staff-cards/staff-cards.module';
 import { AnnouncementsModule } from './announcements/announcements.module';
 import { PosModule } from './pos/pos.module';
+import { PushModule } from './push/push.module';
 
 @Module({
   controllers: [AppController],
@@ -56,6 +57,7 @@ import { PosModule } from './pos/pos.module';
     StaffCardsModule,
     AnnouncementsModule,
     PosModule,
+    PushModule,
   ],
 })
 export class AppModule {}
