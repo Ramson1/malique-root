@@ -21,6 +21,7 @@ import {
   Modal,
   Card,
   PageHeader,
+  SkeletonList,
   useToast,
 } from "@/components/ui";
 import { api } from "@/lib/api/client";
@@ -420,7 +421,7 @@ export default function ShiftsPage() {
             </table>
           </div>
         )}
-        {loading && <p className="text-center text-xs text-slate-400">Loading roster…</p>}
+        {loading && <SkeletonList rows={4} />}
       </div>
 
       {/* Shift add/edit modal */}
