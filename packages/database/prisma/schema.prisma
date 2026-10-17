@@ -229,7 +229,7 @@ model Branch {
   email            String?
   latitude         Float?
   longitude        Float?
-  operatingHours   Json         @default("{\"mon\":\"08:00-20:00\",\"tue\":\"08:00-20:00\",\"wed\":\"08:00-20:00\",\"thu\":\"08:00-20:00\",\"fri\":\"08:00-20:00\",\"sat\":\"08:00-18:00\",\"sun\":\"closed\"}")
+  operatingHours   Json         @default("{\"mon\":\"07:00-19:00\",\"tue\":\"07:00-19:00\",\"wed\":\"07:00-19:00\",\"thu\":\"07:00-19:00\",\"fri\":\"07:00-19:00\",\"sat\":\"07:00-19:00\",\"sun\":\"10:00-19:00\"}")
   status           BranchStatus @default(active)
   deliveryRadiusKm Decimal      @default(25.00) @db.Decimal(5, 2)
   createdAt        DateTime     @default(now())
