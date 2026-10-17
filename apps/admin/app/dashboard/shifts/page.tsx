@@ -21,6 +21,7 @@ import {
   Modal,
   Card,
   PageHeader,
+  ExportMenu,
   SkeletonList,
   useToast,
 } from "@/components/ui";
@@ -285,6 +286,14 @@ export default function ShiftsPage() {
           icon={<CalendarDays className="w-5 h-5" />}
           actions={
             <div className="flex gap-2">
+              <ExportMenu
+                kind="shifts"
+                filters={{
+                  branchId,
+                  from: days[0]?.toISOString(),
+                  to: days[6]?.toISOString(),
+                }}
+              />
               <Button variant="outline" size="sm" leftIcon={<Printer className="w-4 h-4" />} onClick={() => window.print()}>
                 Print
               </Button>
